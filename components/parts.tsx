@@ -19,7 +19,7 @@ export function Parts() {
       {(['light', 'dark'] as const).map((theme) => (
         <div
           key={theme}
-          style={{ colorScheme: theme }}
+          data-theme={theme}
           className="flex flex-col items-start gap-6 bg-canvas p-6 text-ink"
         >
           <Logo />

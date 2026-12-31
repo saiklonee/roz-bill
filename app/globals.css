@@ -1,8 +1,10 @@
 @import 'tailwindcss';
 
 /* The colours of docs/DESIGN.md: light first, then dark.
-   The script in app/layout.tsx sets data-theme before the first paint. */
-:root {
+   The script in app/layout.tsx sets data-theme before the first paint.
+   Also on [data-theme], because /parts shows both themes on one page. */
+:root,
+[data-theme] {
   color-scheme: light dark;
   --canvas: light-dark(#e9ebea, #0f1111);
   --panel: light-dark(#fafbfa, #171919);
@@ -23,11 +25,11 @@
   --owed: light-dark(#a9b3b0, #5b6663);
 }
 
-:root[data-theme='light'] {
+[data-theme='light'] {
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
+[data-theme='dark'] {
   color-scheme: dark;
 }
 

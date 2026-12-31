@@ -1,10 +1,23 @@
 import { defineConfig, devices } from '@playwright/test';
+import { appUrl } from './test/make-database';
 
 const port = 3100;
 const baseURL = `http://localhost:${port}`;
 
+// For the site and for the tests, which make their own logins. Nothing here is real, and
+// no test reaches Google.
+const env = {
+  DATABASE_URL: appUrl('rozbill_e2e'),
+  BETTER_AUTH_SECRET: 'only-for-the-tests-on-this-computer',
+  BETTER_AUTH_URL: baseURL,
+  GOOGLE_CLIENT_ID: 'test-client',
+  GOOGLE_CLIENT_SECRET: 'test-only',
+};
+Object.assign(process.env, env);
+
 export default defineConfig({
   testDir: 'e2e',
+  globalSetup: './e2e/setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   use: { baseURL },
@@ -25,5 +38,6 @@ export default defineConfig({
   webServer: {
     command: `npx next start --port ${port}`,
     url: `${baseURL}/shop/demo`,
+    env,
   },
 });
