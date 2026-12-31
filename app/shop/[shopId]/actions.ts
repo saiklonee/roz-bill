@@ -20,7 +20,14 @@ import {
   saveProfile,
   saveShopSettings,
 } from '../../../server/settings';
+import { problemSchema } from '../../../lib/problem-report';
+import { saveProblem } from '../../../server/problems';
 import { deleteShop } from '../../../server/shops';
+import {
+  inviteStaff,
+  removeStaff,
+  setStaffDiscount,
+} from '../../../server/staff';
 
 // Anyone can call these with anything, so each one checks the person and every field again.
 
@@ -142,4 +149,45 @@ export async function deleteShopAction(shopId: string, name: unknown) {
   if (name !== (await getShopSettings(owner)).name) return undefined;
   const outcome = await attempt('delete shop', () => deleteShop(owner));
   return outcome === 'saved' ? owner.userId : undefined;
+}
+
+/** Gives the secret part of the link, or nothing when it did not work. */
+export async function inviteStaffAction(shopId: string) {
+  const owner = await requireOwner(shopId);
+  let token: string | undefined;
+  await attempt('invite staff', async () => {
+    token = await inviteStaff(owner);
+  });
+  return token;
+}
+
+export async function removeStaffAction(
+  shopId: string,
+  input: unknown,
+): Promise<Outcome> {
+  const owner = await requireOwner(shopId);
+  const userId = z.uuid().safeParse(input);
+  if (!userId.success) return 'notSaved';
+  return attempt('remove staff', () => removeStaff(owner, userId.data));
+}
+
+export async function setStaffDiscountAction(
+  shopId: string,
+  input: unknown,
+): Promise<Outcome> {
+  const owner = await requireOwner(shopId);
+  const percent = z.int().min(0).max(100).safeParse(input);
+  if (!percent.success) return 'notSaved';
+  return attempt('staff discount', () => setStaffDiscount(owner, percent.data));
+}
+
+/** Everyone in the shop can say that something is wrong. */
+export async function reportProblemAction(
+  shopId: string,
+  input: unknown,
+): Promise<Outcome> {
+  const member = await requireMember(shopId);
+  const report = problemSchema.safeParse(input);
+  if (!report.success) return 'notSaved';
+  return attempt('problem', () => saveProblem(member, report.data));
 }

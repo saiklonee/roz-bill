@@ -1,7 +1,7 @@
-// The database commands: node db/run.ts migrate | live | seed | reset
+// The database commands: node db/run.ts migrate | live | problems | seed | reset
 import pg from 'pg';
 import { letAppLogIn, migrate } from './migrate.ts';
-import { refuseOnLive, reset, seed } from './seed.ts';
+import { markAsLive, refuseOnLive, reset, seed } from './seed.ts';
 
 const { DATABASE_OWNER_URL, DATABASE_URL } = process.env;
 
@@ -9,20 +9,30 @@ async function run(command: string | undefined, client: pg.Client) {
   if (command === 'migrate' || command === 'live') {
     const names = await migrate(client);
     await letAppLogIn(client, DATABASE_URL!);
-    if (command === 'live') {
-      // From now on "seed" and "reset" refuse this database.
-      await client.query(
-        `do $$ begin execute format(
-           'alter database %I set app.environment = ''live''', current_database());
-         end $$`,
-      );
-    }
+    // From now on "seed" and "reset" refuse this database.
+    if (command === 'live') await markAsLive(client);
     return names.length
       ? `Applied ${names.join(', ')}`
       : 'Nothing new to apply';
   }
+  if (command === 'problems') {
+    const { rows } = await client.query<Record<string, string>>(
+      `select to_char(p.created_at at time zone 'Asia/Kolkata', 'DD Mon HH24:MI') as at,
+         s.name as shop, p.role, p.page, p.version, p.message
+       from problems p join shops s on s.id = p.shop_id
+       where p.created_at > now() - interval '30 days' order by p.created_at`,
+    );
+    return rows.length
+      ? rows
+          .map(
+            (one) =>
+              `${one.at}  ${one.shop} (${one.role}), ${one.page}, version ${one.version}\n  ${one.message}`,
+          )
+          .join('\n')
+      : 'No messages in the last 30 days';
+  }
   if (command !== 'seed' && command !== 'reset') {
-    throw new Error('Use migrate, live, seed or reset.');
+    throw new Error('Use migrate, live, problems, seed or reset.');
   }
 
   await refuseOnLive(client);

@@ -300,6 +300,8 @@ export const en = {
 
   // The bill as a message
   message: {
+    invite: (shop: string, link: string) =>
+      `${shop}: make bills with me in RozBill. Open this link within 48 hours:\n${link}`,
     thanks: 'Thank you!',
     paidCash: (money: string) => `Paid in cash: ${money}`,
     paidUpi: (money: string) => `Paid by UPI: ${money}`,
@@ -491,11 +493,50 @@ export const en = {
   problemText: 'Nothing you saved is lost. Try again.',
   tryAgain: 'Try again',
 
+  staffCan:
+    'Staff make bills, take payments and open the shop. They do not see cost prices, profit or reports.',
+  noStaff: 'Nobody works here yet.',
+  remove: 'Remove',
+  removePerson: (name: string) => `Remove ${name}`,
+  removePersonText:
+    'They can not open this shop any more. Their old bills stay. First let their phone send its bills: what is still waiting there will not arrive.',
+  inviteTitle: 'Invite someone',
+  inviteText:
+    'Send them a link. It works for one person, for 48 hours. A new link stops the old one.',
+  makeLink: 'Make a link',
+  linkOpenUntil: (time: string) =>
+    `A link that nobody has used works until ${time}.`,
+  copyLink: 'Copy the link',
+  copied: 'Copied',
+  notCopied: 'Not copied. Press long on the link to copy it.',
+  staffDiscount: 'Most discount staff can give, in %',
+  staffDiscountHelp: '0 means no discount. You can always give more.',
+  percentWrong: 'Write a whole number from 0 to 100.',
+  joinTitle: (shop: string) => `Work in ${shop}`,
+  joinLoginText:
+    'The owner invited you to make bills. Log in with your own Google account.',
+  joinText: 'You can make bills and take payments. The owner sees your name.',
+  loggedInAs: (email: string) => `You are logged in as ${email}.`,
+  join: 'Join the shop',
+  notJoined: 'That did not work. Check your internet and try again.',
+  linkOverTitle: 'This link does not work any more',
+  linkOver:
+    'A link works once, and for 48 hours. Ask the owner of the shop for a new one.',
+  somethingWrong: 'Something wrong?',
+  problemQuestion: 'What happened?',
+  problemHelp:
+    'We also get the name of your shop, the page you were on and the version of the app. Do not write names or numbers of customers.',
+  problemMissing: 'Write what happened.',
+  problemNotSent: 'Not sent. Check your internet and try again.',
+  problemSent: 'Sent. Thank you.',
+  send: 'Send',
+  sending: 'Sending',
+
   privacyTitle: 'Privacy',
   privacy: [
     {
       title: 'What is saved',
-      text: 'Your name and email from Google. The name, phone number and UPI ID of your shop. Your items, bills, stock, cash and photos. The names of customers, their phone numbers when you add them, and what they owe.',
+      text: 'Your name and email from Google. The name, phone number and UPI ID of your shop. Your items, bills, stock, cash and photos. The names of customers, their phone numbers when you add them, and what they owe. The messages you send us with "Something wrong?".',
     },
     {
       title: 'For the login',

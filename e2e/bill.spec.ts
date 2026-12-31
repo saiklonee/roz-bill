@@ -68,6 +68,7 @@ test('nothing is wider than the screen', async ({ page }) => {
     '/more/days',
     '/more/cash',
     '/more/settings',
+    '/more/staff',
   ]) {
     await page.goto(`${shop}${path}`);
     const extra = await page.evaluate(

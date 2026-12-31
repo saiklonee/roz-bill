@@ -28,3 +28,7 @@ export const showDay = (day: string, language: Language, weekday = false) =>
     month: 'long',
     ...(weekday && { weekday: 'long' }),
   });
+
+/** "2 January, 6:42 pm" */
+export const showDayAndTime = (moment: string, language: Language) =>
+  `${show(moment, language, { day: 'numeric', month: 'long' })}, ${showTime(moment, language)}`;

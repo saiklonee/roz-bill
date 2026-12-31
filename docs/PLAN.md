@@ -181,6 +181,7 @@ All ids are UUIDs. All have `created_at`.
 | `day_sessions` | `shop_day`, `opening_cash_paise`, `opened_by`, `opened_at`. `unique (shop_id, shop_day)` |
 | `day_closes` | `shop_day`, `counted_paise`, `expected_paise`, `closed_by`. A new row for every count; the newest is the one that counts |
 | `supplier_bills` | `supplier`, `bill_number`, `status`, `ai_result`, `confirmed_result`, `confirmed_by` |
+| `problems` | `role`, `page` (without ids), `version`, `message`: from "Something wrong?". `npm run db:problems` shows them |
 | `ai_uses` | `shop_id`, `day`, `photos`. For the daily limit |
 | `operations` | `id` (from the phone), `device_id`, `kind`, `content_hash`, `result` |
 | `pictures` | `bytes` (small, made on the phone), `type`. `photo_id` on `shops`, `shop_members` and `items` points to it |
@@ -398,7 +399,7 @@ The screens exist since stage 1. This stage makes them real.
 
 **Build**
 - Staff page: invite by link (works once, for 48 hours), the discount limit, remove someone.
-- The staff view: only the bill page.
+- The staff view: Bill, Udhaar and More, without anything of the owner.
 - A small "Something wrong?" button that sends me a message with the page and the app version, but no customer data.
 - Then **stop building**. I give it to one real shop for a week, sit there for an hour, and write down what goes wrong. We fix the five worst things.
 

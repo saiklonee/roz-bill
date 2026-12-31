@@ -65,18 +65,26 @@ export async function openDay(page: Page, shop: string, cash: string) {
   await expect(page).not.toHaveURL(/open$/);
 }
 
-/** Someone who works in this shop. Inviting them comes with the staff page. */
+/** Someone who works in this shop, without the invite. */
 export async function newStaff(shopId: string) {
   const id = await newPerson();
-  const client = new pg.Client(ownerUrl('rozbill_e2e'));
-  await client.connect();
-  await client.query(
+  await sql(
     `insert into shop_members (shop_id, user_id, role, name, language)
      values ($1, $2, 'staff', 'Ravi', 'en')`,
     [shopId, id],
   );
-  await client.end();
   return id;
+}
+
+/** As the owner of the database, for what no page can do. */
+export async function sql(text: string, values: unknown[]) {
+  const client = new pg.Client(ownerUrl('rozbill_e2e'));
+  await client.connect();
+  try {
+    return (await client.query(text, values)).rows;
+  } finally {
+    await client.end();
+  }
 }
 
 /** A shop where Suresh took rice for this much, on udhaar, and has no phone number yet. */

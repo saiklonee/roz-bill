@@ -152,12 +152,23 @@ async function seedShop(
 export const reset = (client: ClientBase) =>
   client.query('truncate users, shops, verifications cascade');
 
-/** The live database carries this mark, so it is safe even if .env points to it by mistake. */
-export async function refuseOnLive(client: ClientBase) {
-  const { rows } = await client.query<{ environment: string | null }>(
-    "select current_setting('app.environment', true) as environment",
+/**
+ * Marks the live database, so it is safe even if .env points to it by mistake. A comment, because
+ * the owner at Neon may not save settings of our own.
+ */
+export const markAsLive = (client: ClientBase) =>
+  client.query(
+    `do $$ begin execute format(
+       'comment on database %I is ''live''', current_database());
+     end $$`,
   );
-  if (rows[0]?.environment === 'live') {
+
+export async function refuseOnLive(client: ClientBase) {
+  const { rows } = await client.query<{ mark: string | null }>(
+    `select shobj_description(oid, 'pg_database') as mark
+     from pg_database where datname = current_database()`,
+  );
+  if (rows[0]?.mark === 'live') {
     throw new Error('This is the live database. Nothing was changed.');
   }
 }

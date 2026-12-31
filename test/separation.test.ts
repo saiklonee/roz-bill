@@ -1,6 +1,6 @@
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { refuseOnLive, shopA, shopB } from '../db/seed.ts';
+import { markAsLive, refuseOnLive, shopA, shopB } from '../db/seed.ts';
 import { asPerson, inShop, type Member } from '../server/db.ts';
 import { ownerUrl } from './make-database.ts';
 
@@ -63,6 +63,7 @@ beforeAll(async () => {
       [day, 1, 1, shopB.owner],
     ],
     ['ai_uses', 'day', [day]],
+    ['problems', 'role, page, version, message', ['owner', '/', 'x', 'x']],
     [
       'operations',
       'id, device_id, kind, content_hash, result',
@@ -253,7 +254,8 @@ describe('inShop', () => {
 
 test('the reset refuses a database that is marked as live', async () => {
   await expect(refuseOnLive(owner)).resolves.toBeUndefined();
-  await owner.query("set app.environment = 'live'");
+  await owner.query('begin');
+  await markAsLive(owner);
   await expect(refuseOnLive(owner)).rejects.toThrow('live database');
-  await owner.query('reset app.environment');
+  await owner.query('rollback');
 });

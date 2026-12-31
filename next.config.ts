@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
+  // Which version a phone runs, for "Something wrong?". Vercel knows the commit.
+  env: {
+    NEXT_PUBLIC_VERSION:
+      process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'local',
+  },
   headers: async () => [
     {
       source: '/(.*)',

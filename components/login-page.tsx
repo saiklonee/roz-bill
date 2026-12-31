@@ -10,9 +10,12 @@ import { Front } from './front';
 export function LoginPage({
   ready,
   failed,
+  joining,
 }: {
   ready: boolean;
   failed: boolean;
+  /** Someone who came with a link from the owner, and goes back to it. */
+  joining?: { shopName: string; path: string };
 }) {
   const words = useWords();
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>(
@@ -25,16 +28,20 @@ export function LoginPage({
     const { error } = await login.signIn
       .social({
         provider: 'google',
-        callbackURL: '/',
-        errorCallbackURL: '/login',
+        callbackURL: joining?.path ?? '/',
+        errorCallbackURL: joining?.path ?? '/login',
       })
       .catch(() => ({ error: true }));
     if (error) setState('failed');
   }
 
   return (
-    <Front title={words.loginTitle}>
-      <p className="mt-3 text-muted">{words.loginText}</p>
+    <Front
+      title={joining ? words.joinTitle(joining.shopName) : words.loginTitle}
+    >
+      <p className="mt-3 text-muted">
+        {joining ? words.joinLoginText : words.loginText}
+      </p>
       {ready ? (
         <button
           onClick={continueWithGoogle}

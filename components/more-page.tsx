@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import type { IconName } from '../lib/icon-shapes';
 import { useTill } from '../lib/phone/till';
 import { useWords } from '../lib/words';
 import { Icon } from './icon';
 import { LogOut } from './log-out';
 import { Page } from './page';
+import { ProblemWindow } from './problem-window';
 import { ShutterLink, useShop, WaitingNote } from './shop-frame';
 import { ThemeSwitch } from './theme-switch';
 
@@ -14,12 +16,14 @@ export function MorePage() {
   const words = useWords();
   const { id, person, isDemo } = useShop();
   const { waiting } = useTill();
+  const [hasProblem, setHasProblem] = useState(false);
   const links: { path: string; icon: IconName; name: string }[] = [
     { path: 'more/bills', icon: 'bill', name: words.billsTitle },
     ...(person.role === 'owner'
       ? ([
           { path: 'more/days', icon: 'today', name: words.dayReports },
           { path: 'more/cash', icon: 'cash', name: words.cashInOut },
+          { path: 'more/staff', icon: 'person', name: words.staff },
         ] as const)
       : []),
     {
@@ -50,6 +54,13 @@ export function MorePage() {
             </Link>
           ))}
           <ShutterLink className={`${rowClass} w-full font-semibold`} />
+          <button
+            onClick={() => setHasProblem(true)}
+            className={`${rowClass} w-full text-left font-semibold`}
+          >
+            <Icon name="message" size={20} />
+            <span className="flex-1">{words.somethingWrong}</span>
+          </button>
           <div className={rowClass}>
             <span className="flex-1 font-semibold">{words.theme}</span>
             <ThemeSwitch />
@@ -72,6 +83,7 @@ export function MorePage() {
           </div>
         )}
       </div>
+      {hasProblem && <ProblemWindow onClose={() => setHasProblem(false)} />}
     </Page>
   );
 }

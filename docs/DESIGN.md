@@ -82,7 +82,7 @@ Defined once as CSS variables. Use only the names.
 ## Layout
 
 **Phone**
-- At the bottom: five tabs, Today, Bill, Items, Udhaar, More. Staff see only Bill.
+- At the bottom: five tabs, Today, Bill, Items, Udhaar, More. Staff see Bill, Udhaar and More.
 - The main button sits just above the tabs, where the thumb is.
 - Respect the safe area of phones without a home button.
 

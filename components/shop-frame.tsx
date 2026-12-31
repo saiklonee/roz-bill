@@ -2,7 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useShopDay, useTill } from '../lib/phone/till';
 import { useWords } from '../lib/words';
 import { Avatar } from './avatar';
@@ -34,6 +40,10 @@ export function useShop() {
   return shop;
 }
 
+let lastPage = '';
+/** Where someone was before they opened More, for "Something wrong?". */
+export const pageBeforeMore = () => lastPage;
+
 const pages = [
   { key: 'today', path: '', ownerOnly: true },
   { key: 'bill', path: '/bill', ownerOnly: false },
@@ -50,6 +60,10 @@ export function ShopFrame({
   shop: ShopView;
   children: ReactNode;
 }) {
+  const path = usePathname();
+  useEffect(() => {
+    if (!path.endsWith('/more')) lastPage = path;
+  }, [path]);
   return (
     <ShopContext value={shop}>
       <div className="flex h-dvh flex-col lg:min-h-[600px] lg:flex-row lg:p-2">

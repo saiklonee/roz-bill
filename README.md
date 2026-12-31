@@ -14,6 +14,7 @@ _Shutter uthao, dukaan chalao._
 - **Stock** goes down with every bill, and the app says what runs low.
 - **Udhaar book:** who owes how much, every payment, and a reminder on WhatsApp.
 - **The shop day:** open the shutter with the cash in the drawer, close it at night, and see if cash is short.
+- **Staff:** the owner invites them with a link. They make bills and never see cost prices or profit.
 - English and Hindi, dark and light, phone and computer.
 - The owner can download everything as CSV files, and delete the shop.
 
@@ -126,7 +127,7 @@ only the tests of the rules and the database.
 - **Taking money.** The app shows a UPI code, but it can not see whether the money came. The shopkeeper confirms it.
 - **Messages by itself.** WhatsApp opens with the text, and a person sends it. Automatic messages cost money.
 - **An app from the app store.** The website can be put on the home screen, and it opens without internet.
-- **Staff logins and photos of supplier bills** are planned and not built yet: see [the plan](docs/PLAN.md).
+- **Photos of supplier bills** that fill in the stock are planned and not built yet: see [the plan](docs/PLAN.md).
 
 ## How AI was used
 
