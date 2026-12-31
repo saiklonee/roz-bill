@@ -13,7 +13,7 @@ import {
 } from 'react';
 import type { NewBill, Operation } from '../operations';
 import { shopDay } from '../rules/shop-day';
-import { sampleCustomers, sampleItems, sampleShop } from '../sample';
+import { sampleCustomers, sampleItems, sampleSettings } from '../sample';
 import type { Customer, OpenedDay, PhoneCopy, PhoneItem } from './copy';
 import { PhoneDatabase, type Waiting } from './database';
 import { sync } from './sync';
@@ -194,8 +194,8 @@ export function PhoneTill({
   return <TillContext value={till}>{children}</TillContext>;
 }
 
-/** The till of the demo shop. It works like the real one and forgets everything. */
-export function DemoTill({ children }: { children: ReactNode }) {
+/** The till of the practice bill. It works like the real one and forgets everything. */
+export function PracticeTill({ children }: { children: ReactNode }) {
   const [items, setItems] = useState(sampleItems);
   const [customers, setCustomers] = useState(sampleCustomers);
   const [last, setLast] = useState(148);
@@ -204,12 +204,12 @@ export function DemoTill({ children }: { children: ReactNode }) {
     isReady: true,
     day: {
       shopDay: shopDay(new Date()),
-      openedAt: sampleShop.openedAt,
+      openedAt: new Date().toISOString(),
       isClosed: false,
     },
     letter: 'A',
     isOffline: false,
-    shop: sampleShop.settings,
+    shop: sampleSettings,
     items,
     customers,
     nextNumber: `A-${last + 1}`,
@@ -226,22 +226,10 @@ export function DemoTill({ children }: { children: ReactNode }) {
       );
       return { ...bill, number: `A-${last + 1}` };
     },
+    // Only what the bill page can send.
     async save({ kind, content }) {
       if (kind === 'customer.create') {
         setCustomers([...customers, { ...content, owesPaise: 0 }]);
-      } else if (kind === 'udhaar.receive' || kind === 'customer.phone') {
-        setCustomers(
-          customers.map((customer) =>
-            customer.id !== content.customerId
-              ? customer
-              : 'phone' in content
-                ? { ...customer, phone: content.phone }
-                : {
-                    ...customer,
-                    owesPaise: customer.owesPaise - content.amountPaise,
-                  },
-          ),
-        );
       } else if (kind === 'item.quick_add') {
         setItems([
           ...items,

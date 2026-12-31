@@ -11,6 +11,7 @@ export interface MyShop {
   language: Language;
   photoId: string | null;
   personPhotoId: string | null;
+  isDemo: boolean;
 }
 
 /** The shops of one person, the oldest first. */
@@ -18,7 +19,7 @@ export const myShops = (userId: string) =>
   asPerson(userId, async (client) => {
     const { rows } = await client.query<MyShop>(
       `select shop_id as id, shop_name as name, kind, role, name as "personName", language,
-         shop_photo_id as "photoId", person_photo_id as "personPhotoId"
+         shop_photo_id as "photoId", person_photo_id as "personPhotoId", is_demo as "isDemo"
        from my_shops()`,
     );
     return rows;
@@ -46,4 +47,10 @@ export const createShop = (
       shop.language,
       shop.deviceId,
     ]),
+  );
+
+/** Deletes everything of this shop at once. The function checks that this is the owner. */
+export const deleteShop = (member: Member) =>
+  asPerson(member.userId, (client) =>
+    client.query('select delete_shop($1)', [member.shopId]),
   );

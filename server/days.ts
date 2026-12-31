@@ -118,6 +118,10 @@ async function readDay(client: PoolClient, shopDay: string): Promise<DayView> {
      join bills b on b.shop_id = u.shop_id and b.id = u.bill_id
      where u.kind = 'given' and b.shop_day = $1 and b.cancelled_at is null`,
   );
+  // As an array, not a join. PostgreSQL chooses how to join from what it measured before, and it
+  // does not know a new shop yet: then it compared every line with every bill, for 17 seconds.
+  const billsOfDay =
+    'array(select id from bills where shop_day = $1 and cancelled_at is null)';
   // The cost of a loose item is rounded like its price: see lineAmount.
   const [profit] = await query<{ profit: number | null; without: number }>(
     `select sum(l.amount_paise - case when l.unit = 'piece'
@@ -126,18 +130,16 @@ async function readDay(client: PoolClient, shopDay: string): Promise<DayView> {
          filter (where c.id is not null)::bigint as profit,
        count(distinct l.item_id) filter (where c.id is null) as without
      from bill_items l
-     join bills b on b.shop_id = l.shop_id and b.id = l.bill_id
      left join bill_item_costs c on c.shop_id = l.shop_id and c.bill_item_id = l.id
-     where b.shop_day = $1 and b.cancelled_at is null`,
+     where l.bill_id = any(${billsOfDay})`,
   );
   // By the number of bills, because pieces and kilos can not be compared.
   const best = await query<SoldItem>(
     `select i.id, i.name, i.picture, i.colour, i.photo_id as "photoId", i.unit,
        sum(l.quantity) as quantity
      from bill_items l
-     join bills b on b.shop_id = l.shop_id and b.id = l.bill_id
      join items i on i.shop_id = l.shop_id and i.id = l.item_id
-     where b.shop_day = $1 and b.cancelled_at is null
+     where l.bill_id = any(${billsOfDay})
      group by i.id order by count(*) desc, sum(l.amount_paise) desc, i.id limit 4`,
   );
   const latest = await query<LatestBill>(

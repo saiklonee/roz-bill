@@ -22,6 +22,7 @@ const noShop = {
   sessions: 'the login',
   accounts: 'the login',
   verifications: 'the login',
+  request_counts: 'how often someone asks, without what they ask',
   schema_migrations: 'which migrations have run. The app can not even read it',
 };
 

@@ -55,7 +55,6 @@ export function CommonItemsPage() {
         startStock: 0,
       });
     }
-    if (shop.id === 'demo') return toast(words.demoOnly);
     setProblem('');
     setBusy(true);
     const outcome = await saveItemsAction(shop.id, adding).catch(

@@ -1,0 +1,1 @@
+RozBill: a closed shop shutter with the buttons "Start my shop" and "Try demo shop"

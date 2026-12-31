@@ -7,7 +7,7 @@ export default async function Page({
   searchParams,
 }: PageProps<'/shop/[shopId]/items/new'>) {
   const { shopId } = await params;
-  if (shopId !== 'demo') await requireOwner(shopId);
+  await requireOwner(shopId);
   const code = barcode.safeParse((await searchParams).code);
   return <NewItemPage code={code.data} />;
 }

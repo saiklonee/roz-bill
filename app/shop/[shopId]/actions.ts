@@ -15,7 +15,12 @@ import {
   saveItems,
 } from '../../../server/items';
 import { requireMember, requireOwner } from '../../../server/person';
-import { saveProfile, saveShopSettings } from '../../../server/settings';
+import {
+  getShopSettings,
+  saveProfile,
+  saveShopSettings,
+} from '../../../server/settings';
+import { deleteShop } from '../../../server/shops';
 
 // Anyone can call these with anything, so each one checks the person and every field again.
 
@@ -126,4 +131,15 @@ export async function getBillAction(shopId: string, billId: unknown) {
   const member = await requireMember(shopId);
   const id = z.uuid().safeParse(billId);
   return id.success ? findBill(member, id.data) : undefined;
+}
+
+/**
+ * Deletes the shop for ever. The name is typed once more, so that nobody does it by accident.
+ * Gives the id of the person, because the phone keeps its bills under it.
+ */
+export async function deleteShopAction(shopId: string, name: unknown) {
+  const owner = await requireOwner(shopId);
+  if (name !== (await getShopSettings(owner)).name) return undefined;
+  const outcome = await attempt('delete shop', () => deleteShop(owner));
+  return outcome === 'saved' ? owner.userId : undefined;
 }

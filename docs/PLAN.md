@@ -163,8 +163,8 @@ All ids are UUIDs. All have `created_at`.
 
 | Table | Columns that matter |
 |---|---|
-| Better Auth's own tables | Users, sessions, accounts. Only the login code uses them |
-| `shops` | `name`, `kind`, `phone`, `upi_id`, `staff_discount_limit_percent`, `is_demo`, `expires_at` |
+| Better Auth's own tables | Users (`isAnonymous`: a visitor of the demo), sessions, accounts. Only the login code uses them |
+| `shops` | `name`, `kind`, `phone`, `upi_id`, `staff_discount_limit_percent`, `is_demo`, `expires_at`, `visitor` (a print of the address, for the limit of demo shops) |
 | `shop_members` | `shop_id`, `user_id`, `role` (`owner`, `staff`), `name`, `language`, `removed_at` |
 | `invites` | `shop_id`, `token_hash`, `expires_at`, `used_at`. The link itself is never saved |
 | `devices` | `shop_id`, `user_id`, `letter`, `last_seen_at`. `unique (shop_id, letter)` |
@@ -184,6 +184,7 @@ All ids are UUIDs. All have `created_at`.
 | `ai_uses` | `shop_id`, `day`, `photos`. For the daily limit |
 | `operations` | `id` (from the phone), `device_id`, `kind`, `content_hash`, `result` |
 | `pictures` | `bytes` (small, made on the phone), `type`. `photo_id` on `shops`, `shop_members` and `items` points to it |
+| `request_counts` | `who`, `minute`, `count`. For the limit of requests, and emptied by itself |
 
 Let the database guard the rules too: `check` for amounts and quantities, the unique keys above, and no `update` or `delete` right for the app
 on `stock_movements`, `udhaar_entries`, `payments`, `cash_movements`, `day_closes`, `bill_items` and `operations`.

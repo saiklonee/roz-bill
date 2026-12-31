@@ -37,7 +37,8 @@ export default defineConfig({
   // Serves the built site, so run "npm run build" first.
   webServer: {
     command: `npx next start --port ${port}`,
-    url: `${baseURL}/shop/demo`,
+    // A page without the database: the tests make that one after the site has started.
+    url: `${baseURL}/privacy`,
     env,
   },
 });

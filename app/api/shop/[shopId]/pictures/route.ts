@@ -21,6 +21,8 @@ export async function POST(
     return new Response(null, { status: 415 });
   }
   const id = crypto.randomUUID();
-  await savePicture(member, id, bytes, type);
+  if (!(await savePicture(member, id, bytes, type))) {
+    return new Response(null, { status: 409 });
+  }
   return Response.json({ id });
 }

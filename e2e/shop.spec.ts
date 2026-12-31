@@ -219,7 +219,7 @@ test('a refused camera leaves typing', async ({ page }) => {
     navigator.mediaDevices.getUserMedia = () =>
       Promise.reject(new DOMException('', 'NotAllowedError'));
   });
-  await page.goto('/shop/demo/items');
+  await page.goto(`${await openShop(page)}/items`);
   await page.getByRole('button', { name: 'Scan' }).click();
   await expect(page.getByText('can not use the camera')).toBeVisible();
   await page.getByLabel('Or type the number').fill('123456');

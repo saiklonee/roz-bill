@@ -20,6 +20,7 @@ import { Choices } from './choices';
 import { Field } from './field';
 import { Page } from './page';
 import { PhotoPicker } from './photo-picker';
+import { ShopData } from './shop-data';
 import { useShop } from './shop-frame';
 
 export function SettingsPage({
@@ -40,6 +41,7 @@ export function SettingsPage({
       <div className="grid max-w-xl gap-5">
         {settings && <ShopForm settings={settings} />}
         <ProfileForm profile={profile} hasTitle={!!settings} />
+        {settings && <ShopData />}
       </div>
     </Page>
   );

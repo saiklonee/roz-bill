@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "db:start": "docker compose up -d --wait",
     "db:migrate": "node --env-file-if-exists=.env db/run.ts migrate",
+    "db:live": "node --env-file=.env.live db/run.ts live",
     "db:seed": "node --env-file-if-exists=.env db/run.ts seed",
     "db:reset": "node --env-file-if-exists=.env db/run.ts reset",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e"

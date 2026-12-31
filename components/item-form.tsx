@@ -100,7 +100,6 @@ export function ItemForm({
     ) {
       return;
     }
-    if (shop.id === 'demo') return toast(words.demoOnly);
 
     const data: ItemData = {
       id,

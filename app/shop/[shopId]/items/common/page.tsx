@@ -5,6 +5,6 @@ export default async function Page({
   params,
 }: PageProps<'/shop/[shopId]/items/common'>) {
   const { shopId } = await params;
-  if (shopId !== 'demo') await requireOwner(shopId);
+  await requireOwner(shopId);
   return <CommonItemsPage />;
 }

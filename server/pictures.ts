@@ -1,5 +1,6 @@
 import type { PoolClient } from 'pg';
 import { inShop, type Member } from './db.ts';
+import { hasRoom } from './limits.ts';
 
 export const maxPictureBytes = 150_000;
 
@@ -26,13 +27,15 @@ export const savePicture = (
   bytes: Buffer,
   type: string,
 ) =>
-  inShop(member, (client) =>
-    client.query(
+  inShop(member, async (client) => {
+    if (!(await hasRoom(client, 'pictures'))) return false;
+    await client.query(
       `insert into pictures (id, shop_id, bytes, type) values ($1, $2, $3, $4)
        on conflict (id) do nothing`,
       [id, member.shopId, bytes, type],
-    ),
-  );
+    );
+    return true;
+  });
 
 export const findPicture = (member: Member, id: string) =>
   inShop(member, async (client) => {

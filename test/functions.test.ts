@@ -42,6 +42,7 @@ test('a new shop has an owner and a first phone, also when it is sent twice', as
       language: 'hi',
       photoId: null,
       personPhotoId: null,
+      isDemo: false,
     },
   ]);
   const { rows } = await owner.query(

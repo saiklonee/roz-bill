@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { ClosePage } from '../../../../components/close-page';
 import { shopDay } from '../../../../lib/rules/shop-day';
@@ -10,7 +9,6 @@ export default async function Page({
   searchParams,
 }: PageProps<'/shop/[shopId]/close'>) {
   const { shopId } = await params;
-  if (shopId === 'demo') notFound();
   const owner = await requireOwner(shopId);
   const today = shopDay(new Date());
   // Without a day it is today. An older day was not closed in the evening.

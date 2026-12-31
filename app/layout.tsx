@@ -29,8 +29,13 @@ const yatra = Yatra_One({
 });
 
 export const metadata: Metadata = {
-  title: 'RozBill',
-  description: 'Billing, stock and the udhaar book for small shops.',
+  // For the picture of a shared link, which needs a full address.
+  metadataBase: new URL(process.env.BETTER_AUTH_URL || 'http://localhost:3000'),
+  title: 'RozBill: bills, stock and udhaar for small shops',
+  description:
+    'Make bills without internet, keep the udhaar book, and count the cash at night. Try a full demo shop without a login.',
+  openGraph: { siteName: 'RozBill', type: 'website' },
+  twitter: { card: 'summary_large_image' },
 };
 
 export const viewport: Viewport = {

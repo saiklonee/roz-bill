@@ -11,6 +11,7 @@ import { billTotals } from '../lib/rules/bill-totals.ts';
 import { lineAmount, type Unit } from '../lib/rules/money.ts';
 import { shopDay } from '../lib/rules/shop-day.ts';
 import { inShop, type Member } from './db.ts';
+import { hasRoom, hasRoomForBill } from './limits.ts';
 import { decide, printOf, type Before } from './seen-before.ts';
 
 /** Stops the transaction. The phone keeps the operation and shows the reason. */
@@ -100,6 +101,7 @@ async function work(
       return cancelBill(client, member, operation.content.billId);
     case 'customer.create': {
       const { id, name, phone } = operation.content;
+      if (!(await hasRoom(client, 'customers'))) throw new Refused('tooMany');
       return client.query(
         'insert into customers (id, shop_id, name, phone) values ($1, $2, $3, $4)',
         [id, member.shopId, name, phone],
@@ -118,6 +120,7 @@ async function work(
       return receiveUdhaar(client, member, operation.content);
     case 'item.quick_add': {
       const { id, name, barcode, unit, pricePaise } = operation.content;
+      if (!(await hasRoom(client, 'items'))) throw new Refused('tooMany');
       // Two phones can meet the same new packet. The second one is saved without the barcode,
       // because a bill may already point to it.
       return client.query(
@@ -222,6 +225,7 @@ async function createBill(
   }
 
   const today = shopDay(soldAt);
+  if (!(await hasRoomForBill(client, today))) throw new Refused('tooMany');
   await client.query(
     `insert into bills (id, shop_id, number, device_id, made_by, sold_at, shop_day,
        subtotal_paise, discount_paise, round_off_paise, total_paise, customer_id)

@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { getAuth, loginIsReady } from './auth.ts';
 import type { Member } from './db.ts';
+import { isTooFast } from './limits.ts';
 import { findShop } from './shops.ts';
 
 /** Who is logged in, or nothing. "cache": asked once for each request. */
@@ -22,6 +23,19 @@ export async function requirePerson() {
   return (await getPerson()) ?? redirect('/login');
 }
 
+/** Someone with a Google login. A visitor of the demo has none, and can not start a real shop. */
+export async function getAccount() {
+  const person = await getPerson();
+  return person?.isAnonymous ? undefined : person;
+}
+
+export async function requireAccount() {
+  return (await getAccount()) ?? redirect('/login');
+}
+
+/** Nobody taps this often in a minute. A program does. */
+const mostPerMinute = 300;
+
 /**
  * The shop in the address, for someone who belongs to it. Everyone else gets "not found", so
  * nobody learns which shops exist. Every page asks for itself: a layout does not run again
@@ -34,8 +48,10 @@ export const requireShop = cache(async (shopId: string) => {
 
 /** Who is asking, for the services that read or change the data of this shop. */
 export async function requireMember(shopId: string): Promise<Member> {
+  const { id: userId } = await requirePerson();
   const { role } = await requireShop(shopId);
-  return { userId: (await requirePerson()).id, shopId, role };
+  if (await isTooFast(userId, mostPerMinute)) throw new Error('Too fast');
+  return { userId, shopId, role };
 }
 
 /** For the pages and buttons that only the owner has. Staff go to the bill page. */
@@ -55,5 +71,8 @@ export async function apiMember(shopId: string): Promise<Member | Response> {
   const person = session.user;
   const shop = await findShop(person.id, shopId);
   if (!shop) return new Response(null, { status: 404 });
+  if (await isTooFast(person.id, mostPerMinute)) {
+    return new Response(null, { status: 429 });
+  }
   return { userId: person.id, shopId, role: shop.role };
 }

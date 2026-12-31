@@ -1,13 +1,17 @@
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { nextCookies } from 'better-auth/next-js';
+import { anonymous } from 'better-auth/plugins';
 import { getPool } from './db.ts';
 
 const day = 24 * 60 * 60;
 
-/** Without these the demo shop still works, and the login page says that it is not ready. */
+/** Enough for the demo shop. */
 export const loginIsReady = () =>
-  !!process.env.DATABASE_URL &&
-  !!process.env.BETTER_AUTH_SECRET &&
+  !!process.env.DATABASE_URL && !!process.env.BETTER_AUTH_SECRET;
+
+/** Without these the demo shop still works, and the login page says that it is not ready. */
+export const googleIsReady = () =>
+  loginIsReady() &&
   !!process.env.GOOGLE_CLIENT_ID &&
   !!process.env.GOOGLE_CLIENT_SECRET;
 
@@ -30,10 +34,19 @@ export const authOptions = () =>
     account: { modelName: 'accounts', encryptOAuthTokens: true },
     verification: { modelName: 'verifications' },
     advanced: { database: { generateId: 'uuid' } },
+    // The login of a demo shop, without Google. delete_old_demos() in the database deletes these
+    // people. Only app/demo can make one, because it also counts the visitors.
+    plugins: [anonymous({ disableDeleteAnonymousUser: true })],
+    disabledPaths: ['/sign-in/anonymous'],
   }) satisfies BetterAuthOptions;
 
-const makeAuth = () =>
-  betterAuth({ ...authOptions(), plugins: [nextCookies()] });
+function makeAuth() {
+  const options = authOptions();
+  return betterAuth({
+    ...options,
+    plugins: [...options.plugins, nextCookies()],
+  });
+}
 
 let auth: ReturnType<typeof makeAuth> | undefined;
 

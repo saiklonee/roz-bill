@@ -18,6 +18,13 @@ export async function logInAs(page: Page, userId: string) {
   await page.context().addCookies(cookies);
 }
 
+/** A demo shop of its own for this browser. Gives the address of the shop. */
+export async function openDemo(page: Page) {
+  await page.goto('/demo');
+  await page.waitForURL(/\/shop\/[0-9a-f-]{36}$/);
+  return new URL(page.url()).pathname;
+}
+
 export async function newPerson() {
   const { test: helpers } = await auth.$context;
   const { id } = await helpers.saveUser(

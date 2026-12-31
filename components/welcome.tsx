@@ -21,13 +21,19 @@ export function Welcome() {
             <Link href="/login" className={`go ${button}`}>
               {words.startMyShop}
             </Link>
-            <Link href="/shop/demo" className={`raised ${button}`}>
+            <Link href="/demo" prefetch={false} className={`raised ${button}`}>
               {words.tryDemo}
             </Link>
             <Link href="/login" className={`quiet ${button}`}>
               {words.logIn}
             </Link>
           </div>
+          <Link
+            href="/privacy"
+            className="touch mt-2 flex items-center justify-center text-muted underline"
+          >
+            {words.privacyTitle}
+          </Link>
         </div>
       </div>
     </main>

@@ -146,12 +146,3 @@ test('staff can take a payment', async ({ page }) => {
   ).toBeVisible();
   await nothingWaits(page);
 });
-
-test('the demo shop has an udhaar book too', async ({ page }) => {
-  await page.goto('/shop/demo/udhaar');
-  await page.getByRole('link', { name: /^Suresh/ }).click();
-  await pay(page, '250');
-  await expect(
-    page.getByRole('main').getByText('₹1,000', { exact: true }),
-  ).toBeVisible();
-});

@@ -1,7 +1,7 @@
 import { FirstDay } from '../../components/first-day';
-import { requirePerson } from '../../server/person';
+import { requireAccount } from '../../server/person';
 
 export default async function Page() {
-  const person = await requirePerson();
+  const person = await requireAccount();
   return <FirstDay personId={person.id} />;
 }

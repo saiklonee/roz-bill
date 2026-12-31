@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg';
 import type { ItemForm, OwnerItem, StockCount } from '../lib/item.ts';
 import { inShop, type Member } from './db.ts';
+import { hasRoom } from './limits.ts';
 import { deletePicture } from './pictures.ts';
 
 /** The stock of an item is the sum of its changes. Staff get no cost: the database hides it. */
@@ -65,6 +66,9 @@ async function save(client: PoolClient, member: Member, item: ItemForm) {
     'select photo_id from items where id = $1 for update',
     [item.id],
   );
+  if (!before[0] && !(await hasRoom(client, 'items'))) {
+    throw new Error('This shop has too many items');
+  }
   // The unit never changes: the stock and the price are counted in it.
   await client.query(
     `insert into items (id, shop_id, name, barcode, unit, price_paise, picture, colour,

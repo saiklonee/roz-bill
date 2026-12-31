@@ -12,7 +12,7 @@ import { ThemeSwitch } from './theme-switch';
 
 export function MorePage() {
   const words = useWords();
-  const { id, person } = useShop();
+  const { id, person, isDemo } = useShop();
   const { waiting } = useTill();
   const links: { path: string; icon: IconName; name: string }[] = [
     { path: 'more/bills', icon: 'bill', name: words.billsTitle },
@@ -35,30 +35,38 @@ export function MorePage() {
     <Page title={words.pages.more}>
       <div className="max-w-xl">
         <div className="raised rounded-2xl px-4">
-          {links
-            // The demo shop has no server that keeps bills or settings.
-            .filter((link) => id !== 'demo' || link.path === 'bill?practice=1')
-            .map((link) => (
-              <Link
-                key={link.path}
-                href={`/shop/${id}/${link.path}`}
-                className={`${rowClass} font-semibold`}
-              >
-                <Icon name={link.icon} size={20} />
-                <span className="flex-1">{link.name}</span>
-                {link.path === 'more/bills' && <WaitingNote />}
-                <span className="text-muted">
-                  <Icon name="right" size={16} />
-                </span>
-              </Link>
-            ))}
+          {links.map((link) => (
+            <Link
+              key={link.path}
+              href={`/shop/${id}/${link.path}`}
+              className={`${rowClass} font-semibold`}
+            >
+              <Icon name={link.icon} size={20} />
+              <span className="flex-1">{link.name}</span>
+              {link.path === 'more/bills' && <WaitingNote />}
+              <span className="text-muted">
+                <Icon name="right" size={16} />
+              </span>
+            </Link>
+          ))}
           <ShutterLink className={`${rowClass} w-full font-semibold`} />
           <div className={rowClass}>
             <span className="flex-1 font-semibold">{words.theme}</span>
             <ThemeSwitch />
           </div>
         </div>
-        {id !== 'demo' && (
+        {isDemo ? (
+          <section className="raised mt-6 rounded-2xl p-4">
+            <h2 className="big text-lg">{words.demoNoteTitle}</h2>
+            <p className="mt-1 text-muted">{words.demoNote}</p>
+            <Link
+              href="/login"
+              className="go touch mt-4 block rounded-xl p-3 text-center font-semibold"
+            >
+              {words.startMyShop}
+            </Link>
+          </section>
+        ) : (
           <div className="mt-6">
             <LogOut className="raised" isBlocked={waiting.length > 0} />
           </div>

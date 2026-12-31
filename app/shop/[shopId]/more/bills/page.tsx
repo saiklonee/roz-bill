@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { BillsPage } from '../../../../../components/bills-page';
 import { billsPerPage, listBills } from '../../../../../server/bills';
@@ -9,7 +8,6 @@ export default async function Page({
   searchParams,
 }: PageProps<'/shop/[shopId]/more/bills'>) {
   const { shopId } = await params;
-  if (shopId === 'demo') notFound();
   const member = await requireMember(shopId);
   const before = z.iso.datetime().safeParse((await searchParams).before);
   const bills = await listBills(member, {

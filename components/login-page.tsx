@@ -51,7 +51,7 @@ export function LoginPage({
         <>
           <p className="mt-6 font-semibold">{words.loginNotReady}</p>
           <Link
-            href="/shop/demo"
+            href="/demo"
             className="go touch mt-4 block rounded-xl p-3 font-semibold"
           >
             {words.tryDemo}
@@ -61,6 +61,12 @@ export function LoginPage({
       <p role="alert" className="mt-3 font-semibold empty:hidden">
         {state === 'failed' && words.loginFailed}
       </p>
+      <Link
+        href="/privacy"
+        className="touch mt-3 flex items-center justify-center text-muted underline"
+      >
+        {words.privacyTitle}
+      </Link>
       <Link
         href="/"
         className="quiet touch mt-3 block rounded-xl p-3 text-center font-semibold"

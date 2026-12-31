@@ -186,6 +186,11 @@ export const en = {
   loginText: 'RozBill only asks Google for your name and email.',
   continueWithGoogle: 'Continue with Google',
   opening: 'Opening',
+  demoTitle: 'Your own demo shop',
+  demoText:
+    'A shop with 30 days of bills, only for you. Change whatever you like. It is deleted after 24 hours.',
+  demoProblemTitle: 'The demo shop did not open',
+  demoFull: 'Too many people are trying the demo right now. Try again later.',
   loginNotReady: 'Login is not set up yet. Try the demo shop for now.',
   loginFailed: 'That did not work. Check your internet and try again.',
   back: 'Back',
@@ -318,6 +323,7 @@ export const en = {
     unknownBill: 'This bill is not on the server.',
     numberTaken: 'Another bill has this number.',
     ownerOnly: 'Only the owner can do this.',
+    tooMany: 'This shop is full.',
     differentContent: 'The server has something else under this name already.',
   },
   logOutWaiting:
@@ -352,7 +358,29 @@ export const en = {
   addThese: (count: number) =>
     count === 1 ? 'Add 1 item' : `Add ${count} items`,
   priceFor: (name: string) => `Price of ${name}, in ₹`,
-  demoOnly: 'The demo shop does not save this. Start your own shop to try it.',
+  demoNoteTitle: 'This is a demo shop',
+  demoNote:
+    'Only you can see it, and it is deleted 24 hours after you opened it. Your own shop starts empty.',
+  downloadTitle: 'Your data',
+  downloadText: 'Everything in this shop as files for Excel or Google Sheets.',
+  downloads: {
+    bills: 'Bills',
+    'bill-items': 'Items in bills',
+    items: 'Items',
+    udhaar: 'Udhaar',
+  },
+  deleteShop: 'Delete my shop',
+  deleteTitle: (name: string) => `Delete ${name}?`,
+  deleteText:
+    'All bills, items, udhaar and photos of this shop are deleted, for everyone who works in it. Nobody can bring them back. Download your data first.',
+  deleteWaiting: (count: number) =>
+    `${count} waiting on this phone will be deleted too.`,
+  deleteTypeName: (name: string) => `Type ${name} to delete it`,
+  deleteNameWrong: 'That is not the name of this shop.',
+  notDeleted: 'Not deleted. Check your internet and try again.',
+  deleting: 'Deleting',
+  deleteForever: 'Delete for ever',
+  keepShop: 'Keep my shop',
   editItem: 'Change item',
   itemName: 'Name',
   price: 'Price in ₹',
@@ -462,6 +490,34 @@ export const en = {
   problemTitle: 'Something went wrong',
   problemText: 'Nothing you saved is lost. Try again.',
   tryAgain: 'Try again',
+
+  privacyTitle: 'Privacy',
+  privacy: [
+    {
+      title: 'What is saved',
+      text: 'Your name and email from Google. The name, phone number and UPI ID of your shop. Your items, bills, stock, cash and photos. The names of customers, their phone numbers when you add them, and what they owe.',
+    },
+    {
+      title: 'For the login',
+      text: 'One cookie that keeps you logged in, and with it the internet address and browser you logged in with. No ads, and nothing that follows you to other websites.',
+    },
+    {
+      title: 'Who sees it',
+      text: 'Only you and the people who work in your shop. Staff do not see cost prices or profit. The person who runs RozBill can reach the database to repair it. Nothing is sold or given to others.',
+    },
+    {
+      title: 'Where it is',
+      text: 'In a database at Neon, and the app runs at Vercel. Your phone keeps a copy of your items, your customers and the bills that wait, so that you can sell without internet.',
+    },
+    {
+      title: 'The demo shop',
+      text: 'It needs no name and no email. It closes after 24 hours and is then deleted, together with your internet address, which we need to count the visitors.',
+    },
+    {
+      title: 'How to delete it',
+      text: 'Open More, then Shop settings, then "Delete my shop". Everything in the shop is deleted at once, and also your login when you have no other shop. Copies for repairs at Neon are gone after a few days.',
+    },
+  ],
 };
 
 /** Every language has all of these. A missing text is an error when the types are checked. */

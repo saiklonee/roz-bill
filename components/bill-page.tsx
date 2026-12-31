@@ -7,7 +7,7 @@ import {
   whatsAppAddress,
   type BillToShow,
 } from '../lib/bill-message';
-import { DemoTill, useShopDay, useTill } from '../lib/phone/till';
+import { PracticeTill, useShopDay, useTill } from '../lib/phone/till';
 import type { Customer, PhoneItem } from '../lib/phone/copy';
 import { photoUrl } from '../lib/photo';
 import { billTotals } from '../lib/rules/bill-totals';
@@ -49,9 +49,9 @@ type Window =
 /** The practice bill has the sample items, and nothing of it is saved. */
 export function PracticeBill() {
   return (
-    <DemoTill>
+    <PracticeTill>
       <BillPage isPractice />
-    </DemoTill>
+    </PracticeTill>
   );
 }
 

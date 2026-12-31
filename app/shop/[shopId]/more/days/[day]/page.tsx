@@ -8,6 +8,6 @@ export default async function Page({
   params,
 }: PageProps<'/shop/[shopId]/more/days/[day]'>) {
   const { shopId, day } = await params;
-  if (shopId === 'demo' || !z.iso.date().safeParse(day).success) notFound();
+  if (!z.iso.date().safeParse(day).success) notFound();
   return <DayPage day={await getDay(await requireOwner(shopId), day)} />;
 }

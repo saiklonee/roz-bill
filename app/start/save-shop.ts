@@ -1,12 +1,12 @@
 'use server';
 
 import { newShopSchema } from '../../lib/new-shop';
-import { requirePerson } from '../../server/person';
+import { requireAccount } from '../../server/person';
 import { createShop } from '../../server/shops';
 
 /** Anyone can call this with anything, so it checks the person and every field again. */
 export async function saveShop(input: unknown) {
-  const person = await requirePerson();
+  const person = await requireAccount();
   const shop = newShopSchema.safeParse(input);
   if (!shop.success) return false;
   try {

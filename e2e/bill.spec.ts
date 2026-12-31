@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { openDemo } from './people';
 
 test('three items, the payment, and "Bill done"', async ({
   page,
   isMobile,
 }) => {
-  await page.goto('/shop/demo/bill');
+  await page.goto(`${await openDemo(page)}/bill`);
   await page.getByRole('button', { name: /^Milk 500 ml/ }).click();
   await page.getByRole('button', { name: /^Glucose biscuits/ }).click();
   await page.getByRole('button', { name: /^Glucose biscuits/ }).click();
@@ -21,13 +22,13 @@ test('three items, the payment, and "Bill done"', async ({
   await bill.getByRole('button', { name: '₹100' }).click();
   await expect(bill.getByText('Give back ₹36')).toBeVisible();
   await bill.getByRole('button', { name: 'Cash received' }).click();
-  await expect(bill.getByText('Bill A-149, paid in cash')).toBeVisible();
+  await expect(bill.getByText(/^Bill A-\d+, paid in cash/)).toBeVisible();
   await bill.getByRole('button', { name: 'New bill' }).click();
   await expect(page.getByText('₹64')).toHaveCount(0);
 });
 
 test('search finds an item, and says when there is none', async ({ page }) => {
-  await page.goto('/shop/demo/bill');
+  await page.goto(`${await openDemo(page)}/bill`);
   await page.getByLabel('Find an item').fill('dal');
   await expect(page.getByRole('button', { name: /^Toor dal/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Milk/ })).toHaveCount(0);
@@ -37,7 +38,7 @@ test('search finds an item, and says when there is none', async ({ page }) => {
 
 test('the browser remembers light and dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/shop/demo/more');
+  await page.goto(`${await openDemo(page)}/more`);
   const html = page.locator('html');
   const choice = page.getByRole('main').getByRole('group', { name: 'Theme' });
   await expect(html).toHaveAttribute('data-theme', 'dark');
@@ -53,6 +54,7 @@ test('the browser remembers light and dark', async ({ page }) => {
 });
 
 test('nothing is wider than the screen', async ({ page }) => {
+  const shop = await openDemo(page);
   for (const path of [
     '',
     '/bill',
@@ -60,11 +62,14 @@ test('nothing is wider than the screen', async ({ page }) => {
     '/items',
     '/items/new',
     '/items/common',
-    '/items/milk',
     '/udhaar',
     '/more',
+    '/more/bills',
+    '/more/days',
+    '/more/cash',
+    '/more/settings',
   ]) {
-    await page.goto(`/shop/demo${path}`);
+    await page.goto(`${shop}${path}`);
     const extra = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );

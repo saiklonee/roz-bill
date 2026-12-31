@@ -10,7 +10,6 @@ import { Icon } from './icon';
 import { Logo } from './logo';
 import { Modal } from './modal';
 import { ThemeSwitch } from './theme-switch';
-import { toast } from './toast';
 
 export interface ShopView {
   id: string;
@@ -21,7 +20,7 @@ export interface ShopView {
   photo?: string;
   person: { name: string; role: 'owner' | 'staff'; photo?: string };
   /** Small numbers next to the pages, where they are known. */
-  counts?: { items: number; udhaar: number };
+  isDemo: boolean;
   /** All shops of this person, to switch between them. */
   shops: { id: string; name: string }[];
 }
@@ -108,7 +107,7 @@ const rowClass =
 
 function Sidebar() {
   const words = useWords();
-  const { person, counts } = useShop();
+  const { person } = useShop();
   return (
     <nav
       aria-label={words.mainMenu}
@@ -131,11 +130,6 @@ function Sidebar() {
               <Icon name={page.key} />
             </span>
             <span className="flex-1 small:sr-only">{page.name}</span>
-            {counts && (page.key === 'items' || page.key === 'udhaar') && (
-              <span className="text-[13px] small:hidden">
-                {counts[page.key]}
-              </span>
-            )}
           </Link>
         ))}
       </div>
@@ -191,18 +185,6 @@ export function ShutterLink({
       <span className={nameClass}>{name}</span>
     </>
   );
-  if (id === 'demo') {
-    return (
-      <button
-        type="button"
-        onClick={() => toast(words.demoOnly)}
-        title={name}
-        className={className}
-      >
-        {inside}
-      </button>
-    );
-  }
   return (
     <Link
       href={`/shop/${id}/${state === 'notOpened' ? 'open' : 'close'}`}

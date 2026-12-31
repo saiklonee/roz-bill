@@ -121,6 +121,7 @@ export const refusals = [
   'unknownBill',
   'numberTaken',
   'ownerOnly',
+  'tooMany',
   'differentContent',
 ] as const;
 export type Refusal = (typeof refusals)[number];

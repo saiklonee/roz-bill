@@ -139,7 +139,7 @@ export function LatestBills({ day }: { day: DayView }) {
       <div className="mb-0.5 flex items-center justify-between">
         <h2 className={titleClass}>{words.latestBills}</h2>
         <Link
-          href={`/shop/${shop.id}/more${shop.id === 'demo' ? '' : '/bills'}`}
+          href={`/shop/${shop.id}/more/bills`}
           className="flex h-11 items-center px-1 font-semibold text-accent"
         >
           {words.seeAll(day.billCount)}

@@ -199,7 +199,6 @@ function CountWindow({
     event.preventDefault();
     const counted = toQuantity(typed, item.unit);
     if (counted === undefined) return setProblem(words.numberWrong);
-    if (shop.id === 'demo') return toast(words.demoOnly);
     setBusy(true);
     const outcome = await correctStockAction(shop.id, {
       id,
@@ -255,7 +254,6 @@ function RemoveWindow({
   const [busy, setBusy] = useState(false);
 
   async function remove() {
-    if (shop.id === 'demo') return toast(words.demoOnly);
     setBusy(true);
     const outcome = await archiveItemAction(shop.id, itemId).catch(
       () => 'notSaved',

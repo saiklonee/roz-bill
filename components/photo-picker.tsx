@@ -28,7 +28,6 @@ export function PhotoPicker({
 
   async function choose(file: File | undefined) {
     if (!file) return;
-    if (shopId === 'demo') return setProblem(words.demoOnly);
     setProblem('');
     setBusy(true);
     await sendPhoto(shopId, file).then(onChange, () =>
