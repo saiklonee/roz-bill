@@ -15,7 +15,10 @@ export function useFreshPage() {
   useEffect(() => {
     // Also when it was sent just before this page came on the screen. The server may have made
     // the page earlier than that, for example Today without the cash of the opening.
-    if (Date.now() - sentAt < justNow) router.refresh();
+    // A page that the browser asked for after that is fresh. Asking again would only do harm:
+    // without internet it loads the page once more and loses what someone typed.
+    const askedBefore = performance.timeOrigin < sentAt;
+    if (askedBefore && Date.now() - sentAt < justNow) router.refresh();
   }, [sentAt, router]);
 
   useEffect(() => {

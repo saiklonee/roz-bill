@@ -10,8 +10,13 @@ export type Waiting = Operation & {
   refused?: Refusal;
 };
 
-type About = Pick<PhoneCopy, 'letter' | 'lastNumber' | 'shop' | 'day'> & {
+export type About = Pick<
+  PhoneCopy,
+  'letter' | 'lastNumber' | 'shop' | 'day'
+> & {
   id: 1;
+  /** When the server last took something from this phone. */
+  sentAt?: number;
 };
 
 /** The database on the phone. Each shop and person has their own. */
@@ -73,6 +78,7 @@ export class PhoneDatabase extends Dexie {
         lastNumber: Math.max(lastNumber, here?.lastNumber ?? 0),
         shop,
         day,
+        sentAt: here?.sentAt,
       });
       await this.items.clear();
       await this.items.bulkPut(items);

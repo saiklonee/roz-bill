@@ -40,6 +40,8 @@ test('two visitors do not see each other', async ({ page, browser }) => {
   await page.getByRole('button', { name: 'Payment received' }).click();
   await page.getByLabel('Amount in ₹').fill('123');
   await page.getByRole('button', { name: 'Save payment' }).click();
+  // The window closes when the phone has saved it.
+  await expect(page.getByRole('dialog')).toBeHidden();
   await page.reload();
   await expect(page.getByText('− ₹123')).toBeVisible();
   await other.goto(`${theirs}/udhaar`);

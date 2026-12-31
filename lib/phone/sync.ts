@@ -18,8 +18,6 @@ export async function sync(
   database: PhoneDatabase,
   shopId: string,
   userId: string,
-  /** The server took something. */
-  onSent: () => void,
 ) {
   const deviceId = deviceIdOf(shopId, userId);
   // The server only knows this phone after its first copy.
@@ -47,7 +45,8 @@ export async function sync(
     });
     if (!response.ok) throw new Error(`sync: ${response.status}`);
     const answers = (await response.json()) as SyncAnswer[];
-    await database.transaction('rw', database.waiting, async () => {
+    const { waiting, about } = database;
+    await database.transaction('rw', waiting, about, async () => {
       for (const { id, refused } of answers) {
         const operation = next.find((one) => one.id === id);
         if (!operation) continue;
@@ -56,8 +55,9 @@ export async function sync(
           await database.waiting.update(operation.order, { refused });
         else await database.waiting.delete(operation.order);
       }
+      // Kept here and not in memory: a page that loads right now needs it too.
+      await about.update(1, { sentAt: Date.now() });
     });
-    onSent();
   }
   await fetchCopy(database, shopId, deviceId);
 }

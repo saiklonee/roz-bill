@@ -146,3 +146,39 @@ test('staff can take a payment', async ({ page }) => {
   ).toBeVisible();
   await nothingWaits(page);
 });
+
+test.describe('without the service worker', () => {
+  // The test holds the new page back, and can not when the service worker fetches it.
+  test.use({ serviceWorkers: 'block' });
+
+  test('a payment is in the list when the server made the page just before it', async ({
+    page,
+  }) => {
+    const { shop, customerId } = await udhaarShop(page, 500);
+    await page.goto(`${shop}/udhaar/${customerId}`);
+    // The payment leaves only after the server made the new page, which then arrives late.
+    let pageIsMade = () => {};
+    const made = new Promise<void>((resolve) => (pageIsMade = resolve));
+    const sent = page.waitForResponse('**/api/sync');
+    await page.route('**/api/sync', async (route) => {
+      await made;
+      await route.continue();
+    });
+    await page.route(
+      `**/udhaar/${customerId}`,
+      async (route) => {
+        const response = await route.fetch();
+        pageIsMade();
+        await sent;
+        // The old page notes that it was sent. Playwright can not look at a page that is leaving.
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await route.fulfill({ response });
+      },
+      { times: 1 },
+    );
+    await pay(page, '123');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await page.reload();
+    await expect(page.getByText('− ₹123')).toBeVisible();
+  });
+});

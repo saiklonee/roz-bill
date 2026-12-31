@@ -15,7 +15,7 @@ import type { NewBill, Operation } from '../operations';
 import { shopDay } from '../rules/shop-day';
 import { sampleCustomers, sampleItems, sampleSettings } from '../sample';
 import type { Customer, OpenedDay, PhoneCopy, PhoneItem } from './copy';
-import { PhoneDatabase, type Waiting } from './database';
+import { type About, PhoneDatabase, type Waiting } from './database';
 import { sync } from './sync';
 
 /** All that the screens for selling need. It comes from the phone, never straight from the server. */
@@ -77,7 +77,7 @@ const inOrder = (items: PhoneItem[]) =>
   items.sort((a, b) => b.sold - a.sold || a.name.localeCompare(b.name));
 
 interface OnPhone {
-  about?: Pick<PhoneCopy, 'letter' | 'lastNumber' | 'shop' | 'day'>;
+  about?: About;
   items: PhoneItem[];
   customers: Customer[];
   waiting: Waiting[];
@@ -100,7 +100,6 @@ export function PhoneTill({
     waiting: [],
   });
   const [isOffline, setOffline] = useState(false);
-  const [sentAt, setSentAt] = useState(0);
   const running = useRef<Promise<boolean>>(undefined);
 
   useEffect(() => {
@@ -120,9 +119,7 @@ export function PhoneTill({
   const refresh = useCallback(async () => {
     // One at a time. Who asks while it runs also wants what they just saved, so it runs again.
     await running.current;
-    running.current ??= sync(database, shopId, userId, () =>
-      setSentAt(Date.now()),
-    )
+    running.current ??= sync(database, shopId, userId)
       .then(
         () => {
           setOffline(false);
@@ -173,7 +170,7 @@ export function PhoneTill({
         ? `${data.about.letter}-${data.about.lastNumber + 1}`
         : '',
       waiting: data.waiting,
-      sentAt,
+      sentAt: data.about?.sentAt ?? 0,
       async saveBill(bill) {
         const saved = await database.saveBill(bill);
         void refresh();
@@ -189,7 +186,7 @@ export function PhoneTill({
         await refresh();
       },
     }),
-    [data, database, isOffline, sentAt, refresh],
+    [data, database, isOffline, refresh],
   );
   return <TillContext value={till}>{children}</TillContext>;
 }
