@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RozBill, new bill</title>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.dark{--canvas:#0f1111;--panel:#171919;--col:rgb(255 255 255/.045);--line:rgb(255 255 255/.085);--ink:#f1f4f3;--muted:#a0aaa7;--accent:#8bb8ff;--short:#f7ab4a;--shortbg:rgb(247 171 74/.13);--up1:#303535;--up2:#262a2a;--edge:rgb(0 0 0/.6);--shine:rgb(255 255 255/.12);--drop:rgb(0 0 0/.5);--p1:#8bb8ff;--p2:#3d7be0;--p3:#5b6663}
+.light{--canvas:#e9ebea;--panel:#fafbfa;--col:rgb(16 28 25/.045);--line:rgb(16 28 25/.11);--ink:#151a19;--muted:#56615e;--accent:#0b55c4;--short:#8f4700;--shortbg:#ffeccf;--up1:#fff;--up2:#f3f5f4;--edge:rgb(16 28 25/.12);--shine:#fff;--drop:rgb(16 28 25/.12);--p1:#0b55c4;--p2:#7fb0ff;--p3:#a9b3b0}
+.raised{background:linear-gradient(var(--up1),var(--up2));box-shadow:0 0 0 1px var(--edge),inset 0 1px 0 var(--shine),0 1px 2px var(--drop)}
+.go{background:linear-gradient(#1f6fe5,#0e61db);box-shadow:0 0 0 1px #0a47a3,inset 0 1px 0 rgb(255 255 255/.28),0 1px 3px rgb(6 24 47/.45)}
+.go:hover{background:linear-gradient(#0e61db,#0b4fb8)}
+.tile{background:linear-gradient(#f0f3f2,#cdd5d2);box-shadow:inset 0 0 0 1px rgb(0 0 0/.12),0 1px 2px rgb(0 0 0/.25)}
+.big{font-stretch:112%;font-weight:640;letter-spacing:-.02em}
+.row:hover{background:var(--col)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{border-bottom:1px solid var(--line);padding:11px 0;text-align:left;font-weight:400}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.sheet{background:var(--panel);box-shadow:0 0 0 1px var(--line),0 -20px 50px rgb(0 0 0/.35)}
+input{font:inherit;color:inherit}input:focus-visible{outline:0}label:focus-within{outline:2px solid var(--accent)}input::placeholder{color:var(--muted);opacity:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="t">
+<div class="{{theme}}" style="min-height: 100vh; box-sizing: border-box; padding: 8px; display: flex; flex-wrap: wrap; background: var(--canvas); color: var(--ink); font-family: 'Mona Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+<nav aria-label="Main" style="flex: 1 1 240px; box-sizing: border-box; padding: 14px 16px 12px 10px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+<span style="width: 32px; height: 32px; border-radius: 9px; background: #0e61db; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17.5V3.5h14v14M3 7.2h14M3 10.6h14M6.500 14h7"></path></svg></span>
+<span class="big" style="font-size: 17px">RozBill</span>
+</div>
+<button class="raised" style="display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 14px; text-align: left">
+<span style="width: 38px; height: 38px; border-radius: 10px; background: #1f6b4f; color: #fff; display: grid; place-items: center; font-weight: 640; font-size: 17px">R</span>
+<span style="flex: 1; min-width: 0; line-height: 1.3"><span style="display: block; font-weight: 600">Ramesh Kirana</span><span style="display: block; font-size: 13px; white-space: nowrap; color: var(--muted)">Open since 7:12 am</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--muted)"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+</button>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<a href="1-today-computer.html" class="row" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.500 4h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"></path></svg>Today</a>
+<a href="2-bill-computer.html" aria-current="page" class="raised" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18l2.500-1.500L10 21l2-1.500L14 21l2.500-1.500L19 21V3zM9 8h6M9 12h6"></path></svg>Bill</a>
+<button class="row" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 8-9-5-9 5v8l9 5 9-5zM3.300 8 12 13l8.700-5M12 13v8"></path></svg><span style="flex: 1; text-align: left">Items</span><span style="font-size: 13px">214</span></button>
+<button class="row" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2zM4 17h16M9 8h6"></path></svg><span style="flex: 1; text-align: left">Udhaar</span><span style="font-size: 13px">14</span></button>
+<button class="row" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>More</button>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<button class="row" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18M5 8h14M5 12h14M5 4v16M19 4v16M12 15v5m-2.500-2.500L12 20l2.500-2.500"></path></svg>Close shop</button>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px 0 12px; color: var(--muted)"><span>Theme</span><button onClick="{{ flip }}" class="raised" style="height: 36px; padding: 0 14px; border-radius: 10px; color: var(--ink); font-size: 13px; font-weight: 600">{{themeName}}</button></div>
+<div class="raised" style="display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px"><span style="width: 38px; height: 38px; border-radius: 50%; background: #2f6fc4; color: #fff; display: grid; place-items: center; font-weight: 600">RP</span><span style="line-height: 1.3"><span style="display: block; font-weight: 600">Ramesh Patil</span><span style="display: block; font-size: 13px; color: var(--muted)">Owner</span></span></div>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+<div style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<h1 class="big" style="margin: 2px 0 0; font-size: 28px; line-height: 1.15">New bill</h1>
+<div style="display: flex; gap: 8px">
+<label class="raised" style="flex: 1; min-width: 0; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 12px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4"></path></svg><input value="{{ find }}" onInput="{{ type }}" aria-label="Find an item" placeholder="Find an item" style="flex: 1; min-width: 0; height: 44px; border: 0; background: none; color: var(--ink); font-size: 15px"></label>
+<button class="raised" style="height: 48px; padding: 0 16px; border-radius: 12px; display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M12 9v6M16 9v6"></path></svg>Scan</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px">
+<sc-for list="{{ items }}" as="item" hint-placeholder-count="12">
+<button onClick="{{ item.pick }}" class="raised" style="position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 13px; text-align: left; outline: {{ item.ring }}">
+<span class="tile" style="width: 60px; height: 60px; border-radius: 11px; flex: none"><svg viewBox="0 0 48 48" width="60" height="60" stroke="#101514" stroke-opacity=".6" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><sc-for list="{{ item.art }}" as="p" hint-placeholder-count="2"><path d="{{ p.d }}" fill="{{ p.f }}"></path></sc-for></svg></span>
+<span style="line-height: 1.35; font-size: 14px"><span style="display: block; font-weight: 600">{{item.name}}</span><span style="display: block; color: var(--muted)">{{item.label}}</span></span>
+<sc-if value="{{ item.picked }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 10px; right: 10px; min-width: 28px; height: 28px; box-sizing: border-box; padding: 0 8px; border-radius: 9px; background: #0e61db; color: #fff; font-size: 13px; font-weight: 600; display: grid; place-items: center">{{item.many}}</span></sc-if>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ nothing }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: var(--muted); font-size: 14px">No item with that name. Add it now, and it goes on the bill.</p></sc-if>
+</div>
+<section aria-label="This bill" class="raised" style="flex: 1 1 320px; box-sizing: border-box; padding: 22px; border-radius: 16px; display: flex; flex-direction: column">
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><h2 class="big" style="margin: 0; font-size: 22px">Bill A-149</h2><p style="margin: 10px 0 0; font-size: 15px; color: var(--muted)">Tap or scan the first item.</p></sc-if>
+<sc-if value="{{ isBill }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px"><h2 class="big" style="margin: 0; font-size: 22px">Bill A-149</h2><span style="color: var(--muted)">{{countText}}</span></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ lines }}" as="item" hint-placeholder-count="3">
+<div style="padding: 13px 0; border-bottom: 1px solid var(--line)">
+<div style="display: flex; align-items: center; gap: 11px"><span class="tile" style="width: 44px; height: 44px; border-radius: 10px; flex: none"><svg viewBox="0 0 48 48" width="44" height="44" stroke="#101514" stroke-opacity=".6" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><sc-for list="{{ item.art }}" as="p" hint-placeholder-count="2"><path d="{{ p.d }}" fill="{{ p.f }}"></path></sc-for></svg></span><span style="flex: 1; min-width: 0; line-height: 1.35"><span style="display: block; font-weight: 600">{{item.name}}</span><span style="display: block; font-size: 13px; color: var(--muted)">{{item.rate}}</span></span><span style="font-weight: 600; font-size: 16px">{{item.amount}}</span></div>
+<div style="display: flex; align-items: center; gap: 4px; margin: 8px 0 0 55px"><button class="raised" style="width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center" aria-label="{{ item.lessName }}" onClick="{{ item.less }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><span style="min-width: 64px; text-align: center; font-weight: 600">{{item.many}}</span><button class="raised" style="width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center" aria-label="{{ item.moreName }}" onClick="{{ item.more }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"></path></svg></button></div>
+</div>
+</sc-for>
+</div>
+<div style="margin-top: auto; padding-top: 20px"><div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px"><span style="font-size: 16px; color: var(--muted)">Total</span><span class="big" style="font-size: 48px; line-height: 1">{{total}}</span></div><button class="go" style="width: 100%; height: 54px; border-radius: 13px; color: #fff; font-size: 16px; font-weight: 600" onClick="{{ goPay }}">Take payment</button></div>
+</sc-if>
+<sc-if value="{{ isPay }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; color: var(--muted)">To pay</p><p class="big" style="margin: 0 0 8px; font-size: 56px; line-height: 1">{{total}}</p>
+<button class="raised" style="width: 100%; min-height: 64px; padding: 0 16px; border-radius: 13px; display: flex; align-items: center; gap: 14px; text-align: left; font-size: 16px; font-weight: 600" onClick="{{ cash }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M6.500 12h.01M17.500 12h.01"></path></svg><span>Cash<span style="display: block; font-size: 13px; font-weight: 400; color: var(--muted)">{{change}}</span></span></button>
+<button class="raised" style="width: 100%; min-height: 64px; padding: 0 16px; border-radius: 13px; display: flex; align-items: center; gap: 14px; text-align: left; font-size: 16px; font-weight: 600" onClick="{{ upi }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 20h2M20 18v2h-2"></path></svg><span>UPI<span style="display: block; font-size: 13px; font-weight: 400; color: var(--muted)">Shows your QR code</span></span></button>
+<button class="raised" style="width: 100%; min-height: 64px; padding: 0 16px; border-radius: 13px; display: flex; align-items: center; gap: 14px; text-align: left; font-size: 16px; font-weight: 600" onClick="{{ udhaar }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2zM4 17h16M9 8h6"></path></svg><span>Udhaar<span style="display: block; font-size: 13px; font-weight: 400; color: var(--muted)">Choose the customer</span></span></button>
+<button class="row" onClick="{{ goBack }}" style="height: 44px; border-radius: 11px; color: var(--muted)">Back to the bill</button>
+</div></sc-if>
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 10px">
+<span style="width: 56px; height: 56px; border-radius: 16px; background: #0e61db; color: #fff; display: grid; place-items: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></span>
+<p class="big" style="margin: 14px 0 0; font-size: 48px; line-height: 1">{{total}}</p><p style="margin: 0 0 14px; font-size: 16px; color: var(--muted)">Bill A-149, paid {{paid}}</p>
+<button class="raised" style="height: 54px; border-radius: 13px; font-size: 16px; font-weight: 600">Send on WhatsApp</button>
+<button class="go" style="width: 100%; height: 54px; border-radius: 13px; color: #fff; font-size: 16px; font-weight: 600" onClick="{{ fresh }}">New bill</button>
+</div></sc-if>
+</section>
+</main>
+</div>
+</template>
+<script>
+class DCLogic{constructor(p){this.props=p;this.state={}}setState(n){this.state={...this.state,...n};draw()}}
+const ART = {
+  flour: [{ d: 'M12 14L15 8H33L36 14V41H12Z', f: '#d9a441' }, { d: 'M17 21H31V33H17Z', f: '#fff4d6' }, { d: 'M12 14H36', f: 'none' }],
+  biscuit: [{ d: 'M11 16H37V33H11Z', f: '#f0b429' }, { d: 'M11 16L5 13V36L11 33Z', f: '#d9981a' }, { d: 'M37 16L43 13V36L37 33Z', f: '#d9981a' }, { d: 'M24 19A5.5 5.5 0 1 0 24.01 19Z', f: '#fff1cc' }],
+  milk: [{ d: 'M13 9H35L37 40H11Z', f: '#ffffff' }, { d: 'M12 27C18 23 26 31 36 25L37 40H11Z', f: '#4b8fe0' }, { d: 'M13 9H35L35.3 13H12.7Z', f: '#4b8fe0' }],
+  sugar: [{ d: 'M12 20C16 9 32 9 36 20C30 25 18 25 12 20Z', f: '#ffffff' }, { d: 'M12 20C7 28 8 41 14 42H34C40 41 41 28 36 20C30 25 18 25 12 20Z', f: '#b98b5a' }],
+  dal: [{ d: 'M12 20C16 9 32 9 36 20C30 25 18 25 12 20Z', f: '#f2b632' }, { d: 'M12 20C7 28 8 41 14 42H34C40 41 41 28 36 20C30 25 18 25 12 20Z', f: '#b98b5a' }],
+  soap: [{ d: 'M7 20L14 13H41L34 20Z', f: '#f3a3c0' }, { d: 'M7 20H34V35H7Z', f: '#dc5f8e' }, { d: 'M34 20L41 13V28L34 35Z', f: '#b94672' }, { d: 'M13 24H28V31H13Z', f: '#ffe3ee' }],
+  oil: [{ d: 'M20 9H28V13C34 16 35 19 35 23V42H13V23C13 19 14 16 20 13Z', f: '#f4c542' }, { d: 'M19 5H29V10H19Z', f: '#d4452f' }, { d: 'M13 25H35V36H13Z', f: '#fff8e0' }],
+  egg: [{ d: 'M8 27C8 14 21 14 21 27Z', f: '#fff6e6' }, { d: 'M27 27C27 14 40 14 40 27Z', f: '#fff6e6' }, { d: 'M17 27C17 11 31 11 31 27Z', f: '#ffffff' }, { d: 'M6 27H42L39 37H9Z', f: '#8d9a96' }],
+  bread: [{ d: 'M9 18C9 9 39 9 39 18C39 21 37 22 37 23V38H11V23C11 22 9 21 9 18Z', f: '#c98442' }, { d: 'M14 18C14 13 34 13 34 18C34 21 32.5 21 32.5 23V34H15.5V23C15.5 21 14 21 14 18Z', f: '#f6dcae' }],
+  tea: [{ d: 'M13 9H35V40H13Z', f: '#2f7d55' }, { d: 'M24 16C31 20 30 29 24 33C18 29 17 20 24 16Z', f: '#cdeab8' }, { d: 'M13 9H35V13H13Z', f: '#1f5f3f' }],
+  chips: [{ d: 'M13 7H35L33 13L36 36L35 42H13L12 36L15 13Z', f: '#d4452f' }, { d: 'M24 18A7 7 0 1 0 24.01 18Z', f: '#ffd86b' }],
+  powder: [{ d: 'M11 9H37V41H11Z', f: '#2f6fc4' }, { d: 'M11 26L37 17V31L11 40Z', f: '#ffffff' }]
+};
+const ITEMS = [
+  ['milk', 'Milk 500 ml', 30], ['bread', 'Bread', 45], ['biscuit', 'Glucose biscuits', 10], ['egg', 'Egg', 7],
+  ['sugar', 'Sugar', 48, 'kg'], ['dal', 'Toor dal', 160, 'kg'], ['flour', 'Wheat flour 5 kg', 260], ['tea', 'Tea 250 g', 140],
+  ['oil', 'Sunflower oil 1 L', 145], ['soap', 'Bath soap', 38], ['chips', 'Potato chips', 20], ['powder', 'Washing powder', 110]
+].map(([id, name, price, kg]) => ({ id, name, price, kg: !!kg, art: ART[id] }));
+const inr = (n) => '₹' + n.toLocaleString('en-IN');
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: null, find: '', step: 'bill', open: false, paid: '', count: { milk: 1, biscuit: 2, sugar: 2 } };
+  }
+  add(id, by) {
+    const count = { ...this.state.count };
+    const fresh = this.state.step === 'done';
+    if (fresh) for (const k of Object.keys(count)) delete count[k];
+    count[id] = Math.max(0, (count[id] || 0) + by);
+    if (!count[id]) delete count[id];
+    this.setState({ count, step: fresh ? 'bill' : this.state.step === 'pay' && !Object.keys(count).length ? 'bill' : this.state.step });
+  }
+  renderVals() {
+    const s = this.state;
+    const theme = s.theme ?? this.props.theme ?? 'dark';
+    const amount = (i) => (i.kg ? i.price / 4 : i.price) * s.count[i.id];
+    const many = (i) => i.kg ? (s.count[i.id] * 250 >= 1000 ? s.count[i.id] / 4 + ' kg' : s.count[i.id] * 250 + ' g') : String(s.count[i.id]);
+    const lines = ITEMS.filter((i) => s.count[i.id]).map((i) => ({ ...i, many: many(i), amount: inr(amount(i)), rate: inr(i.price) + (i.kg ? ' a kg' : ' each'), more: () => this.add(i.id, 1), less: () => this.add(i.id, -1), moreName: 'More ' + i.name, lessName: 'Less ' + i.name }));
+    const total = ITEMS.filter((i) => s.count[i.id]).reduce((t, i) => t + amount(i), 0);
+    const note = [100, 200, 500, 1000, 2000].find((n) => n >= total) || Math.ceil(total / 500) * 500;
+    const pay = (paid) => () => this.setState({ paid, step: 'done' });
+    const found = ITEMS.filter((i) => i.name.toLowerCase().includes(s.find.toLowerCase()));
+    return {
+      theme, themeName: theme === 'dark' ? 'Dark' : 'Light',
+      flip: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }),
+      find: s.find, type: (e) => this.setState({ find: e.target.value }), nothing: !found.length,
+      items: found.map((i) => ({ ...i, label: inr(i.price) + (i.kg ? ' a kg' : ''), picked: !!s.count[i.id] && s.step !== 'done', many: s.count[i.id] ? many(i) : '', ring: s.count[i.id] && s.step !== 'done' ? '2px solid var(--accent)' : 'none', pick: () => this.add(i.id, 1) })),
+      lines, total: inr(total), empty: !lines.length && s.step === 'bill',
+      countText: lines.length === 1 ? '1 item' : lines.length + ' items',
+      isBill: s.step === 'bill' && !!lines.length, isPay: s.step === 'pay', isDone: s.step === 'done', open: s.open,
+      closedBar: !!lines.length, openSheet: () => this.setState({ open: true, step: s.step === 'done' ? 'bill' : s.step }),
+      closeSheet: () => this.setState({ open: false, step: 'bill', ...(s.step === 'done' ? { count: {} } : {}) }),
+      goPay: () => this.setState({ step: 'pay' }), goBack: () => this.setState({ step: 'bill' }),
+      cash: pay('in cash'), upi: pay('by UPI'), udhaar: pay('as udhaar'),
+      paid: s.paid, change: 'For a ' + inr(note) + ' note, give back ' + inr(note - total),
+      fresh: () => this.setState({ count: {}, step: 'bill', open: false })
+    };
+  }
+}
+
+const src=document.getElementById('t').content,app=document.getElementById('app'),c=new Component({});
+const NS='http://www.w3.org/2000/svg';
+const get=(s,p)=>p==='true'?true:p==='false'?false:p.split('.').reduce((o,k)=>o?.[k],s);
+const fill=(s,t)=>t.replace(/{{\s*(.*?)\s*}}/g,(_,p)=>get(s,p)??'');
+const one=(s,t)=>get(s,t.replace(/^{{\s*|\s*}}$/g,''));
+function build(n,s,out){for(const x of n.childNodes){if(x.nodeType===3){out.append(fill(s,x.data));continue}if(x.nodeType!==1)continue;
+const tag=x.localName;
+if(tag==='sc-if'){if(one(s,x.getAttribute('value')))build(x,s,out);continue}
+if(tag==='sc-for'){for(const i of one(s,x.getAttribute('list')))build(x,{...s,[x.getAttribute('as')]:i},out);continue}
+const e=document.createElementNS(x.namespaceURI,x.tagName.includes('-')?tag:x.localName);
+for(const a of x.attributes){const m=a.name.match(/^on(.*)$/);if(m)e.addEventListener(m[1],one(s,a.value));else e.setAttribute(a.name,fill(s,a.value))}
+if(tag==='input')e.value=fill(s,x.getAttribute('value'));
+build(x,s,e);out.append(e)}}
+function draw(){const typing=document.activeElement?.localName==='input',tops=[...app.querySelectorAll('main')].map(m=>m.scrollTop);const f=document.createDocumentFragment();build(src,c.renderVals(),f);app.replaceChildren(f);app.querySelectorAll('main').forEach((m,i)=>m.scrollTop=tops[i]);if(typing){const i=app.querySelector('input');i.focus();i.setSelectionRange(99,99)}}
+draw();
+</script>
+</body>
+</html>

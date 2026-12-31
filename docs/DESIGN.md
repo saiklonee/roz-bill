@@ -1,0 +1,168 @@
+# RozBill: design guide
+
+Read this before building any screen. The look is the dashboard of
+[TrackYourLot](https://github.com/saiklonee/track-your-lot): calm, solid, slightly raised, like real keys.
+If something is not covered here, reuse a part that already exists instead of inventing a new style.
+
+**The approved design is in `docs/reference/design/`:** pictures of the dashboard, and the same screens as `.html` files that
+work in a browser. Take exact sizes, colours, icons and item drawings from them. They are mock-ups, not code to copy: rebuild them
+as React components. If this guide and a mock-up differ, ask.
+
+## What to copy from TrackYourLot
+
+| Take | From | Change |
+|---|---|---|
+| Colours, `.raised`, `.go`, `.quiet`, `.floating`, `.field`, `.outlined`, `.skeleton`, `.toast`, `.touch`, reduced motion | `apps/web/app/globals.css` | Leave out the tour and the fabric parts |
+| Page frame, sidebar, small sidebar | `factory-frame.tsx`, `page-frame.tsx`, `sidebar.tsx` | Shop in place of factory. On a phone: tabs at the bottom |
+| Sliding tabs | `glide-group.tsx` | |
+| Choices as buttons, never a browser dropdown | `choices.tsx` | |
+| Windows, messages, "Saving", confirm | `modal.tsx`, `toast.tsx`, `busy.tsx`, `confirm.tsx`, `messages.tsx` | |
+| Icons and the Lucide licence | `icon.tsx`, `icon-shapes.ts`, `lucide-license.txt` | Add the icons we need |
+| Theme switch | `theme-switch.tsx` | |
+
+Do not copy: 3D, GSAP card dragging, the tour, the faces, the garments, the TrackYourLot logo.
+
+## The feeling
+
+A tool someone uses 200 times a day, with one hand, while a customer waits. Quiet surfaces and big clear numbers.
+
+**Two special ideas, and no more:**
+1. **Item tiles.** Every item has a small drawn picture on a light tile, as a lot has its garment in TrackYourLot.
+   People find the item by its picture before they read its name.
+2. **The shutter.** The welcome, open and close screens show a real shop shutter with the shop's name painted
+   above it. The owner slides it up in the morning and down at night. Nowhere else in the app has shutters,
+   metal or painted letters.
+
+## Colours
+
+Defined once as CSS variables. Use only the names.
+
+| Name | Dark | Light | Use |
+|---|---|---|---|
+| `--canvas` | `#0f1111` | `#e9ebea` | Page background, sidebar |
+| `--panel` | `#171919` | `#fafbfa` | The large rounded area |
+| `--float` | `#1d2020` | `#ffffff` | The bill, windows, menus |
+| `--well` | `#111313` | `#ffffff` | Text fields |
+| `--col` | white at 4.5% | `rgb(16 28 25)` at 4.5% | Back of a tab group, hover |
+| `--line` | white at 8.5% | `rgb(16 28 25)` at 11% | Thin borders |
+| `--ink` | `#f1f4f3` | `#151a19` | Main text |
+| `--muted` | `#a0aaa7` | `#56615e` | Second text |
+| `--accent` | `#8bb8ff` | `#0b55c4` | Selected, focus |
+| `--short` | `#f7ab4a` | `#8f4700` | Cash or stock is short, and nothing else |
+| `--short-bg` | `#f7ab4a` at 13% | `#ffeccf` | Behind text about something short |
+
+- The main button is blue, `#1f6fe5` to `#0e61db`, once per screen.
+- The first visit follows the phone's own light or dark setting, because a shop is often bright. The switch changes it.
+- Udhaar is not orange. It is normal business, so it uses `--ink`.
+- "3 waiting" (bills not sent yet) is `--muted` with an icon. It is not a problem.
+- The shutter is grey metal made with CSS, in both themes. The board above it is `#0e61db` with cream letters `#fff4d6`.
+
+## Text
+
+| Text | Size | Weight |
+|---|---|---|
+| Total of the bill | 48px on a computer, 40px on a phone | 640, `font-stretch: 112%`, letter spacing -0.02em |
+| Page title | 28px, 24px on a phone | the same |
+| Normal text, buttons | 14px, 16px on a phone | 400, and 550 to 600 for names and amounts |
+| Small text | 13px | 400. Nothing is smaller |
+
+- Latin: **Mona Sans**. Hindi: **Anek Devanagari**, because Mona Sans has no Hindi letters. Both have a width axis.
+- The painted shop name: **Yatra One** (Latin and Hindi), only on the shutter board.
+- Serve the fonts from the app itself, so that they work offline.
+- Text fields are at least 16px on a phone, or iPhones zoom in.
+- Use `tabular-nums`. Write money in the Indian style: `₹1,020` and `₹1,00,000`. Show paise only when there are any.
+- Capital letter only at the start: "Take payment", not "Take Payment".
+
+## Shape and space
+
+- Corners: panel 18px, bill and windows 16px, item cards 13px, buttons 12px, tags 7px.
+- 8px around the page, 24px inside the panel on a computer, 16px on a phone. 8px between item cards.
+- Sidebar 250px, or 70px when small. The bill at the side is 372px.
+
+## Layout
+
+**Phone**
+- At the bottom: five tabs, Today, Bill, Items, Udhaar, More. Staff see only Bill.
+- The main button sits just above the tabs, where the thumb is.
+- Respect the safe area of phones without a home button.
+
+**Computer**
+- Sidebar with the logo, the shop, the five pages as a list with words, Close shop, the theme and the person. Next to it the panel.
+- On the Bill page, the current bill stays open at the right (372px), like the lot panel in TrackYourLot.
+
+**Both:** the shop name, a small "Open" or "Closed", and "3 waiting" only when something is waiting.
+
+## Screens
+
+**Welcome.** The closed shutter. On it: "Start my shop" (main button), "Try demo shop", and "Log in".
+
+**Sign up.** One question per screen, a thin progress line, and always a way back. Large buttons, few words.
+
+**Shutter closed.** The shop's name on the board, the date, and "Slide up to open". A normal button "Open shop" does
+the same, for the keyboard and for people who cannot slide. Then: "How much cash is in the drawer?"
+
+**Today (the dashboard, owner only).** One very large number: today's sales. Next to it the number of bills and the profit. Below it one thin
+bar that shows cash, UPI and udhaar, in blue, light blue and grey, with the amounts written next to it. Then best sellers and the latest
+bills. At the right: cash in the drawer and how it came about, what is running low, and who owes the most. "New bill" is the main button.
+On a phone: sales, drawer, udhaar and running low, in that order.
+
+**Bill.** Search field and a scan button at the top. Below it a grid of item cards: the picture, the name on up to
+two lines, the price. Most sold first. Two cards per row at 360px, three from 420px. One tap adds one; the card
+then shows its number. A loose item opens a small window with 250 g, 500 g, 1 kg, a free amount, and "for ₹20".
+On a phone the button at the bottom says "3 items, ₹68" and opens the bill.
+
+**The bill.** Name, quantity with minus and plus, amount. Then the total. The main button is "Take payment".
+
+**Payment.** The total, very large. Cash, UPI and Udhaar as three equal raised buttons.
+- Cash: "Customer gives" with ₹100, ₹200, ₹500 and exact. Below it: "Give back ₹32".
+- UPI: the QR code on white, always, in both themes. The button says "Money received". Below it: "Check your UPI app
+  first. RozBill can not see the payment."
+- Udhaar: find or add a customer, and see what they already owe. "Part now, rest udhaar" is a small link.
+
+**Bill done.** A tick, the amount, "Send on WhatsApp" and "New bill". It works without a click too: tapping an
+item starts the next bill.
+
+**Items.** A list with picture, name, price and stock. The tabs are All and Low stock. "4 left" is orange when low.
+Main button: "Add item". Second button: "Photo of supplier bill" (from stage 11).
+
+**Udhaar.** One line at the top: "₹8,450 from 14 customers". Then the customers, highest first. A customer's page has the
+balance, "Payment received", "Send reminder" and the list of changes.
+
+**More.** Bills, Day reports, Cash in and out, Staff, Shop settings, Close shop.
+
+**Close shop.** Step 1, count the cash. The expected amount is hidden until the count is entered, so that nobody
+types the expected number. Step 2, the shutter comes down with the day on it: sales, profit, expected, counted,
+the difference, best sellers. "₹50 short" is orange. "₹20 extra" is not.
+
+## Item tiles
+
+Simple drawings in SVG on a light tile in both themes (`linear-gradient(#f0f3f2, #cdd5d2)` with a thin dark edge).
+One drawing for each kind: sack, packet, biscuits, snacks, bottle, milk, soap, shampoo, tea, oil, eggs, bread, vegetable,
+sweets, stationery, medicine box, box. The owner picks a kind, and one of eight colours. No brand logos or product photos.
+
+## Movement
+
+- The shutter: 0.5 seconds. The bill panel: 0.24 seconds. An added item: its number ticks up. Nothing else moves.
+- No sound without asking. A short vibration when a barcode is found, where the phone allows it.
+- With "reduce motion" on, nothing slides.
+
+## Words
+
+- Short and plain, as a shopkeeper says it. In Hindi, use everyday words: बिल, उधार, नकद, दुकान खोलें. Not book Hindi.
+- Buttons say what happens: "Take payment", not "Submit".
+- Errors say what to do: "This phone is offline. The bill is saved here and goes out by itself later."
+- Never blame: "Cash is ₹50 short", not "You lost ₹50".
+
+## Please avoid
+
+- A second accent colour, purple, gradients on backgrounds, glowing edges, glass effects
+- Large number tiles across the top of a page
+- Emojis, capital letters for labels, text below 13px
+- Charts, except the one thin bar on Today
+- Shutter or signboard decoration on the working screens
+
+## Check a screen
+
+Take a screenshot at 360 x 740 and at 1440 x 900, in light and dark, in English and Hindi. Compare it with
+`docs/pictures/board.png` and `phone.png` of TrackYourLot: same surfaces, same corners, same text sizes?
+List what differs. Then check it with the keyboard only.

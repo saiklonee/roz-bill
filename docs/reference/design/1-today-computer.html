@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RozBill, today</title>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.dark{--canvas:#0f1111;--panel:#171919;--col:rgb(255 255 255/.045);--line:rgb(255 255 255/.085);--ink:#f1f4f3;--muted:#a0aaa7;--accent:#8bb8ff;--short:#f7ab4a;--shortbg:rgb(247 171 74/.13);--up1:#303535;--up2:#262a2a;--edge:rgb(0 0 0/.6);--shine:rgb(255 255 255/.12);--drop:rgb(0 0 0/.5);--p1:#8bb8ff;--p2:#3d7be0;--p3:#5b6663}
+.light{--canvas:#e9ebea;--panel:#fafbfa;--col:rgb(16 28 25/.045);--line:rgb(16 28 25/.11);--ink:#151a19;--muted:#56615e;--accent:#0b55c4;--short:#8f4700;--shortbg:#ffeccf;--up1:#fff;--up2:#f3f5f4;--edge:rgb(16 28 25/.12);--shine:#fff;--drop:rgb(16 28 25/.12);--p1:#0b55c4;--p2:#7fb0ff;--p3:#a9b3b0}
+.raised{background:linear-gradient(var(--up1),var(--up2));box-shadow:0 0 0 1px var(--edge),inset 0 1px 0 var(--shine),0 1px 2px var(--drop)}
+.go{background:linear-gradient(#1f6fe5,#0e61db);box-shadow:0 0 0 1px #0a47a3,inset 0 1px 0 rgb(255 255 255/.28),0 1px 3px rgb(6 24 47/.45)}
+.go:hover{background:linear-gradient(#0e61db,#0b4fb8)}
+.tile{background:linear-gradient(#f0f3f2,#cdd5d2);box-shadow:inset 0 0 0 1px rgb(0 0 0/.12),0 1px 2px rgb(0 0 0/.25)}
+.big{font-stretch:112%;font-weight:640;letter-spacing:-.02em}
+.row:hover{background:var(--col)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{border-bottom:1px solid var(--line);padding:11px 0;text-align:left;font-weight:400}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="t">
+<div class="{{theme}}" style="min-height: 100vh; box-sizing: border-box; padding: 8px; display: flex; flex-wrap: wrap; background: var(--canvas); color: var(--ink); font-family: 'Mona Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+<nav aria-label="Main" style="flex: 1 1 240px; box-sizing: border-box; padding: 14px 16px 12px 10px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+<span style="width: 32px; height: 32px; border-radius: 9px; background: #0e61db; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17.5V3.5h14v14M3 7.2h14M3 10.6h14M6.500 14h7"></path></svg></span>
+<span class="big" style="font-size: 17px">RozBill</span>
+</div>
+<button class="raised" style="display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 14px; text-align: left">
+<span style="width: 38px; height: 38px; border-radius: 10px; background: #1f6b4f; color: #fff; display: grid; place-items: center; font-weight: 640; font-size: 17px">R</span>
+<span style="flex: 1; min-width: 0; line-height: 1.3"><span style="display: block; font-weight: 600">Ramesh Kirana</span><span style="display: block; font-size: 13px; white-space: nowrap; color: var(--muted)">Open since 7:12 am</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--muted)"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+</button>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<a href="1-today-computer.html" aria-current="page" class="raised" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.500 4h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"></path></svg>Today</a>
+<a href="2-bill-computer.html" class="row" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18l2.500-1.500L10 21l2-1.500L14 21l2.500-1.500L19 21V3zM9 8h6M9 12h6"></path></svg>Bill</a>
+<button class="row" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 8-9-5-9 5v8l9 5 9-5zM3.300 8 12 13l8.700-5M12 13v8"></path></svg><span style="flex: 1; text-align: left">Items</span><span style="font-size: 13px">214</span></button>
+<button class="row" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2zM4 17h16M9 8h6"></path></svg><span style="flex: 1; text-align: left">Udhaar</span><span style="font-size: 13px">14</span></button>
+<button class="row" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>More</button>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<button class="row" style="display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px; border-radius: 11px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18M5 8h14M5 12h14M5 4v16M19 4v16M12 15v5m-2.500-2.500L12 20l2.500-2.500"></path></svg>Close shop</button>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px 0 12px; color: var(--muted)"><span>Theme</span><button onClick="{{ flip }}" class="raised" style="height: 36px; padding: 0 14px; border-radius: 10px; color: var(--ink); font-size: 13px; font-weight: 600">{{themeName}}</button></div>
+<div class="raised" style="display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px"><span style="width: 38px; height: 38px; border-radius: 50%; background: #2f6fc4; color: #fff; display: grid; place-items: center; font-weight: 600">RP</span><span style="line-height: 1.3"><span style="display: block; font-weight: 600">Ramesh Patil</span><span style="display: block; font-size: 13px; color: var(--muted)">Owner</span></span></div>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 26px 24px 24px; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 26px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<div style="flex: 1 1 260px"><h1 class="big" style="margin: 0; font-size: 28px; line-height: 1.15">Today</h1><p style="margin: 6px 0 0; font-size: 15px; color: var(--muted)">Thursday, 31 December</p></div>
+<a href="2-bill-computer.html" class="go" style="height: 44px; padding: 0 18px; border-radius: 12px; color: #fff; font-weight: 600; display: flex; align-items: center; gap: 9px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"></path></svg>New bill</a>
+</header>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 30px">
+<section aria-label="Sales">
+<p style="margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; color: var(--muted); font-size: 16px"><span class="big" style="font-size: 60px; line-height: 1; color: var(--ink)">₹6,240</span><span>from 48 bills</span><span style="color: var(--ink); font-weight: 600">₹910 profit</span></p>
+<div aria-hidden="true" style="display: flex; gap: 5px; height: 8px; margin: 22px 0 14px"><span style="flex: 3480; border-radius: 4px; background: var(--p1)"></span><span style="flex: 2210; border-radius: 4px; background: var(--p2)"></span><span style="flex: 550; border-radius: 4px; background: var(--p3)"></span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 28px">
+<span style="display: flex; align-items: center; gap: 8px; color: var(--muted)"><span style="width: 10px; height: 10px; border-radius: 3px; background: var(--p1)"></span>Cash <strong style="color: var(--ink); font-weight: 600">₹3,480</strong></span>
+<span style="display: flex; align-items: center; gap: 8px; color: var(--muted)"><span style="width: 10px; height: 10px; border-radius: 3px; background: var(--p2)"></span>UPI <strong style="color: var(--ink); font-weight: 600">₹2,210</strong></span>
+<span style="display: flex; align-items: center; gap: 8px; color: var(--muted)"><span style="width: 10px; height: 10px; border-radius: 3px; background: var(--p3)"></span>Udhaar <strong style="color: var(--ink); font-weight: 600">₹550</strong></span>
+</div>
+</section>
+<section aria-label="Best sellers">
+<h2 style="margin: 0 0 12px; font-size: 15px; font-weight: 600">Selling best today</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px">
+<sc-for list="{{ best }}" as="item" hint-placeholder-count="4">
+<div class="raised" style="display: flex; align-items: center; gap: 11px; padding: 10px; border-radius: 13px; min-width: 0">
+<span class="tile" style="width: 48px; height: 48px; border-radius: 11px; flex: none"><svg viewBox="0 0 48 48" width="48" height="48" stroke="#101514" stroke-opacity=".6" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><sc-for list="{{ item.art }}" as="p" hint-placeholder-count="2"><path d="{{ p.d }}" fill="{{ p.f }}"></path></sc-for></svg></span>
+<span style="min-width: 0; line-height: 1.35"><span style="display: block; font-weight: 600">{{item.name}}</span><span style="display: block; font-size: 13px; color: var(--muted)">{{item.sold}}</span></span>
+</div>
+</sc-for>
+</div>
+</section>
+<section aria-label="Latest bills">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Latest bills</h2><button style="height: 44px; padding: 0 4px; color: var(--accent); font-weight: 600">See all 48</button></div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 440px">
+<thead><tr><th scope="col" style="width: 16%; color: var(--muted); font-size: 13px">Bill</th><th scope="col" style="width: 19%; color: var(--muted); font-size: 13px">Time</th><th scope="col" style="width: 17%; color: var(--muted); font-size: 13px">Items</th><th scope="col" style="width: 30%; color: var(--muted); font-size: 13px">Paid with</th><th scope="col" style="width: 18%; color: var(--muted); font-size: 13px; text-align: right">Amount</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 600">A-148</th><td style="color: var(--muted)">6:42 pm</td><td style="color: var(--muted)">3</td><td>Cash</td><td style="text-align: right; font-weight: 600">₹74</td></tr>
+<tr><th scope="row" style="font-weight: 600">A-147</th><td style="color: var(--muted)">6:35 pm</td><td style="color: var(--muted)">6</td><td>UPI</td><td style="text-align: right; font-weight: 600">₹412</td></tr>
+<tr><th scope="row" style="font-weight: 600">B-31</th><td style="color: var(--muted)">6:31 pm</td><td style="color: var(--muted)">2</td><td>Udhaar, Suresh</td><td style="text-align: right; font-weight: 600">₹190</td></tr>
+<tr><th scope="row" style="font-weight: 600">A-146</th><td style="color: var(--muted)">6:18 pm</td><td style="color: var(--muted)">1</td><td>Cash</td><td style="text-align: right; font-weight: 600">₹30</td></tr>
+<tr><th scope="row" style="font-weight: 600">A-145</th><td style="color: var(--muted)">6:09 pm</td><td style="color: var(--muted)">4</td><td>UPI</td><td style="text-align: right; font-weight: 600">₹286</td></tr>
+<tr><th scope="row" style="font-weight: 600">B-30</th><td style="color: var(--muted)">5:58 pm</td><td style="color: var(--muted)">2</td><td>Cash</td><td style="text-align: right; font-weight: 600">₹55</td></tr>
+<tr><th scope="row" style="font-weight: 600">A-144</th><td style="color: var(--muted)">5:51 pm</td><td style="color: var(--muted)">7</td><td>UPI</td><td style="text-align: right; font-weight: 600">₹534</td></tr>
+<tr><th scope="row" style="font-weight: 600">A-143</th><td style="color: var(--muted)">5:40 pm</td><td style="color: var(--muted)">1</td><td>Cash</td><td style="text-align: right; font-weight: 600">₹45</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px">
+<section aria-label="Cash drawer" style="padding: 18px; border-radius: 16px; background: var(--col); box-shadow: inset 0 0 0 1px var(--line)">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Cash in the drawer</h2><span class="big" style="font-size: 24px">₹3,780</span></div>
+<div style="margin-top: 12px; display: flex; flex-direction: column; gap: 7px; color: var(--muted)">
+<div style="display: flex; justify-content: space-between"><span>Started with</span><span>₹500</span></div>
+<div style="display: flex; justify-content: space-between"><span>Cash bills</span><span>+ ₹3,480</span></div>
+<div style="display: flex; justify-content: space-between"><span>Udhaar paid back</span><span>+ ₹400</span></div>
+<div style="display: flex; justify-content: space-between"><span>Paid to milk supplier</span><span>− ₹600</span></div>
+</div>
+</section>
+<section aria-label="Running low" style="padding: 18px; border-radius: 16px; background: var(--col); box-shadow: inset 0 0 0 1px var(--line)">
+<h2 style="margin: 0 0 12px; font-size: 15px; font-weight: 600">Running low</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ low }}" as="item" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 11px"><span class="tile" style="width: 38px; height: 38px; border-radius: 9px; flex: none"><svg viewBox="0 0 48 48" width="38" height="38" stroke="#101514" stroke-opacity=".6" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><sc-for list="{{ item.art }}" as="p" hint-placeholder-count="2"><path d="{{ p.d }}" fill="{{ p.f }}"></path></sc-for></svg></span><span style="flex: 1; font-weight: 550">{{item.name}}</span><span style="padding: 3px 9px; border-radius: 7px; background: var(--shortbg); color: var(--short); font-size: 13px; font-weight: 600">{{item.left}}</span></div>
+</sc-for>
+</div>
+</section>
+<section aria-label="Udhaar" style="padding: 18px; border-radius: 16px; background: var(--col); box-shadow: inset 0 0 0 1px var(--line)">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Udhaar to collect</h2><span class="big" style="font-size: 24px">₹8,450</span></div>
+<div style="margin-top: 12px; display: flex; flex-direction: column; gap: 7px">
+<div style="display: flex; justify-content: space-between"><span>Suresh</span><span style="font-weight: 600">₹1,250</span></div>
+<div style="display: flex; justify-content: space-between"><span>Lata</span><span style="font-weight: 600">₹980</span></div>
+<div style="display: flex; justify-content: space-between"><span>Imran</span><span style="font-weight: 600">₹760</span></div>
+<div style="color: var(--muted)">and 11 more customers</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</template>
+<script>
+class DCLogic{constructor(p){this.props=p;this.state={}}setState(n){this.state={...this.state,...n};draw()}}
+const ART = {
+  milk: [{ d: 'M13 9H35L37 40H11Z', f: '#ffffff' }, { d: 'M12 27C18 23 26 31 36 25L37 40H11Z', f: '#4b8fe0' }, { d: 'M13 9H35L35.300 13H12.700Z', f: '#4b8fe0' }],
+  biscuit: [{ d: 'M11 16H37V33H11Z', f: '#f0b429' }, { d: 'M11 16L5 13V36L11 33Z', f: '#d9981a' }, { d: 'M37 16L43 13V36L37 33Z', f: '#d9981a' }, { d: 'M24 19A5.500 5.500 0 1 0 24.010 19Z', f: '#fff1cc' }],
+  bread: [{ d: 'M9 18C9 9 39 9 39 18C39 21 37 22 37 23V38H11V23C11 22 9 21 9 18Z', f: '#c98442' }, { d: 'M14 18C14 13 34 13 34 18C34 21 32.500 21 32.500 23V34H15.500V23C15.500 21 14 21 14 18Z', f: '#f6dcae' }],
+  egg: [{ d: 'M8 27C8 14 21 14 21 27Z', f: '#fff6e6' }, { d: 'M27 27C27 14 40 14 40 27Z', f: '#fff6e6' }, { d: 'M17 27C17 11 31 11 31 27Z', f: '#ffffff' }, { d: 'M6 27H42L39 37H9Z', f: '#8d9a96' }],
+  soap: [{ d: 'M7 20L14 13H41L34 20Z', f: '#f3a3c0' }, { d: 'M7 20H34V35H7Z', f: '#dc5f8e' }, { d: 'M34 20L41 13V28L34 35Z', f: '#b94672' }, { d: 'M13 24H28V31H13Z', f: '#ffe3ee' }]
+};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { theme: null }; }
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'dark';
+    return {
+      theme,
+      themeName: theme === 'dark' ? 'Dark' : 'Light',
+      flip: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }),
+      best: [
+        { name: 'Milk 500 ml', sold: '31 sold', art: ART.milk },
+        { name: 'Bread', sold: '14 sold', art: ART.bread },
+        { name: 'Glucose biscuits', sold: '12 sold', art: ART.biscuit },
+        { name: 'Eggs', sold: '48 sold', art: ART.egg }
+      ].sort((a, b) => parseInt(b.sold) - parseInt(a.sold)),
+      low: [
+        { name: 'Bath soap', left: '2 left', art: ART.soap },
+        { name: 'Milk 500 ml', left: '3 left', art: ART.milk },
+        { name: 'Glucose biscuits', left: '4 left', art: ART.biscuit }
+      ]
+    };
+  }
+}
+
+const src=document.getElementById('t').content,app=document.getElementById('app'),c=new Component({});
+const NS='http://www.w3.org/2000/svg';
+const get=(s,p)=>p==='true'?true:p==='false'?false:p.split('.').reduce((o,k)=>o?.[k],s);
+const fill=(s,t)=>t.replace(/{{\s*(.*?)\s*}}/g,(_,p)=>get(s,p)??'');
+const one=(s,t)=>get(s,t.replace(/^{{\s*|\s*}}$/g,''));
+function build(n,s,out){for(const x of n.childNodes){if(x.nodeType===3){out.append(fill(s,x.data));continue}if(x.nodeType!==1)continue;
+const tag=x.localName;
+if(tag==='sc-if'){if(one(s,x.getAttribute('value')))build(x,s,out);continue}
+if(tag==='sc-for'){for(const i of one(s,x.getAttribute('list')))build(x,{...s,[x.getAttribute('as')]:i},out);continue}
+const e=document.createElementNS(x.namespaceURI,x.tagName.includes('-')?tag:x.localName);
+for(const a of x.attributes){const m=a.name.match(/^on(.*)$/);if(m)e.addEventListener(m[1],one(s,a.value));else e.setAttribute(a.name,fill(s,a.value))}
+if(tag==='input')e.value=fill(s,x.getAttribute('value'));
+build(x,s,e);out.append(e)}}
+function draw(){const typing=document.activeElement?.localName==='input',tops=[...app.querySelectorAll('main')].map(m=>m.scrollTop);const f=document.createDocumentFragment();build(src,c.renderVals(),f);app.replaceChildren(f);app.querySelectorAll('main').forEach((m,i)=>m.scrollTop=tops[i]);if(typing){const i=app.querySelector('input');i.focus();i.setSelectionRange(99,99)}}
+draw();
+</script>
+</body>
+</html>
