@@ -7,7 +7,7 @@ import { useWords } from '../lib/words';
 import { Icon } from './icon';
 import { LogOut } from './log-out';
 import { Page } from './page';
-import { useShop, WaitingNote } from './shop-frame';
+import { ShutterLink, useShop, WaitingNote } from './shop-frame';
 import { ThemeSwitch } from './theme-switch';
 
 export function MorePage() {
@@ -16,6 +16,12 @@ export function MorePage() {
   const { waiting } = useTill();
   const links: { path: string; icon: IconName; name: string }[] = [
     { path: 'more/bills', icon: 'bill', name: words.billsTitle },
+    ...(person.role === 'owner'
+      ? ([
+          { path: 'more/days', icon: 'today', name: words.dayReports },
+          { path: 'more/cash', icon: 'cash', name: words.cashInOut },
+        ] as const)
+      : []),
     {
       path: 'more/settings',
       icon: person.role === 'owner' ? 'settings' : 'person',
@@ -46,6 +52,7 @@ export function MorePage() {
                 </span>
               </Link>
             ))}
+          <ShutterLink className={`${rowClass} w-full font-semibold`} />
           <div className={rowClass}>
             <span className="flex-1 font-semibold">{words.theme}</span>
             <ThemeSwitch />

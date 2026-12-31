@@ -3,7 +3,10 @@
 import pg from 'pg';
 import { z } from 'zod';
 import { itemSchema, stockCountSchema } from '../../../lib/item';
+import type { DayView } from '../../../lib/day';
+import { shopDay } from '../../../lib/rules/shop-day';
 import { profileSchema, shopSettingsSchema } from '../../../lib/settings';
+import { closeDay } from '../../../server/days';
 import {
   archiveItem,
   correctStock,
@@ -93,4 +96,26 @@ export async function saveProfileAction(
   const profile = profileSchema.safeParse(input);
   if (!profile.success) return 'notSaved';
   return attempt('save profile', () => saveProfile(member, profile.data));
+}
+
+const countSchema = z.object({
+  shopDay: z.iso.date(),
+  countedPaise: z.int().min(0).max(2_000_000_000),
+});
+
+/** Counts the drawer. Gives the day back, now with what should have been there. */
+export async function closeDayAction(
+  shopId: string,
+  input: unknown,
+): Promise<DayView | 'notSaved'> {
+  const owner = await requireOwner(shopId);
+  const count = countSchema.safeParse(input);
+  if (!count.success || count.data.shopDay > shopDay(new Date())) {
+    return 'notSaved';
+  }
+  let day: DayView | undefined;
+  const outcome = await attempt('close day', async () => {
+    day = await closeDay(owner, count.data);
+  });
+  return outcome === 'saved' ? day! : 'notSaved';
 }

@@ -13,23 +13,26 @@ export const en = {
   dark: 'Dark',
   light: 'Light',
   openSince: (time: string) => `Open since ${time}`,
+  closed: 'Closed',
   owner: 'Owner',
   staff: 'Staff',
   chooseShop: 'Choose a shop',
-  notReady: 'This part is not ready yet.',
   close: 'Close',
 
   // Today
   newBill: 'New bill',
   todayDate: (date: string) => `Today, ${date}`,
   sales: 'Sales',
-  fromBills: (count: number) => `from ${count} bills`,
-  bills: (count: number) => `${count} bills,`,
+  billCount: (count: number) => (count === 1 ? '1 bill' : `${count} bills`),
   profit: (money: string) => `${money} profit`,
   cash: 'Cash',
   upi: 'UPI',
-  sellingBest: 'Selling best today',
-  sold: (count: number) => `${count} sold`,
+  withoutCost: (count: number) =>
+    count === 1
+      ? 'Profit without 1 item that has no cost.'
+      : `Profit without ${count} items that have no cost.`,
+  sellingBest: 'Selling best',
+  sold: (quantity: string) => `${quantity} sold`,
   latestBills: 'Latest bills',
   seeAll: (count: number) => `See all ${count}`,
   time: 'Time',
@@ -39,12 +42,75 @@ export const en = {
   startedWith: 'Started with',
   cashBills: 'Cash bills',
   udhaarPaidBack: 'Udhaar paid back',
+  givenBack: 'Given back for cancelled bills',
   runningLow: 'Running low',
-  left: (count: number) => `${count} left`,
   toCollect: 'Udhaar to collect',
   moreCustomers: (count: number) => `and ${count} more customers`,
   customers: (count: number) => `${count} customers`,
-  sampleData: 'These numbers are only an example. Your own come here soon.',
+
+  // Opening and closing the shop
+  openShop: 'Open shop',
+  slideUp: 'Slide up to open',
+  cashAtStart: 'How much cash is in the drawer?',
+  cashAtStartHelp: 'Count the change you start with. Write 0 if it is empty.',
+  cashIn: 'Amount in ₹',
+  cashWrong: 'Write an amount, such as 500.',
+  startDay: 'Start the day',
+  notCounted: (day: string) => `${day} was not closed`,
+  notCountedText: 'The cash of that day is not counted yet.',
+  countNow: 'Count it now',
+  skip: 'Skip',
+  shopClosed: 'The shop is closed. Open it now?',
+  onlyBill: 'Only make the bill',
+  closedToday: 'Today is closed already',
+  closedTodayText:
+    'You can still make this bill. It counts for today, so count the cash again after it.',
+  makeBill: 'Make the bill',
+  billsButClosed: 'You are selling, but the shop is not opened yet.',
+  countAgain: 'Count again',
+  countTitle: 'Count the cash in the drawer',
+  countText: 'You see what should be there after you write it down.',
+  sendFirst: (count: number) =>
+    `${count} waiting on this phone. They have to go out before you can close.`,
+  phoneQuiet: (letter: string, person: string, time: string) =>
+    `Phone ${letter} (${person}) was last here at ${time}.`,
+  phoneQuietText:
+    'It may still have bills. Open RozBill there first, or close now: they are added later.',
+  dayClosed: 'The shop is closed for the day',
+  counted: 'Counted',
+  expected: 'Should be there',
+  short: (money: string) => `${money} short`,
+  extra: (money: string) => `${money} extra`,
+  exactly: 'Exactly right',
+  lateBills: (count: number) =>
+    count === 1 ? '1 bill came later' : `${count} bills came later`,
+  lateBillsText: 'These numbers already have it in them.',
+  done: 'Done',
+  dayReports: 'Day reports',
+  noDays: 'Every day you open the shop will be here.',
+  notCountedShort: 'Not counted',
+  cashInOut: 'Cash in and out',
+  cashInOutText: 'For cash that moves without a bill.',
+  whatFor: 'What for?',
+  cashReasons: {
+    supplier: 'Paid a supplier',
+    home: 'Taken home',
+    change: 'Change brought',
+    other: 'Other',
+  },
+  otherIn: 'Other, cash in',
+  otherOut: 'Other, cash out',
+  cashNote: 'A few words. You can leave this empty.',
+  movedToday: 'Today',
+
+  // Without internet
+  noInternet: 'No internet',
+  pageNeedsInternet:
+    'This page needs internet. You can still make bills. They wait on this phone.',
+  firstNeedsInternet:
+    'RozBill needs internet the first time. After that it also opens without.',
+  onlyOnPhone:
+    'Without internet you only see the bills that wait on this phone.',
 
   // Bill
   findItem: 'Find an item',
@@ -213,6 +279,7 @@ export const en = {
     unknownBill: 'This bill is not on the server.',
     numberTaken: 'Another bill has this number.',
     ownerOnly: 'Only the owner can do this.',
+    differentContent: 'The server has something else under this name already.',
   },
   logOutWaiting:
     'Some bills are not sent yet. Connect to the internet before you log out.',

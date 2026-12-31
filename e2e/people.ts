@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { betterAuth } from 'better-auth';
 import { testUtils } from 'better-auth/plugins';
 import { authOptions } from '../server/auth';
@@ -39,4 +39,16 @@ export async function newShop(userId: string, name: string, upiId = '') {
     },
   );
   return id;
+}
+
+/** Slides the shutter up with its button, and writes down the cash. */
+export async function openDay(page: Page, shop: string, cash: string) {
+  await page.goto(`${shop}/open`);
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: 'Open shop' })
+    .click();
+  await page.getByLabel('Amount in ₹').fill(cash);
+  await page.getByRole('button', { name: 'Start the day' }).click();
+  await expect(page).not.toHaveURL(/open$/);
 }

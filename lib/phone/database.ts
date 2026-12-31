@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { NewBill, Operation, Refusal } from '../operations.ts';
+import { shopDay as dayOf } from '../rules/shop-day.ts';
 import type { Customer, PhoneCopy, PhoneItem } from './copy.ts';
 
 export type Waiting = Operation & {
@@ -9,7 +10,9 @@ export type Waiting = Operation & {
   refused?: Refusal;
 };
 
-type About = Pick<PhoneCopy, 'letter' | 'lastNumber' | 'shop'> & { id: 1 };
+type About = Pick<PhoneCopy, 'letter' | 'lastNumber' | 'shop' | 'day'> & {
+  id: 1;
+};
 
 /** The database on the phone. Each shop and person has their own. */
 export class PhoneDatabase extends Dexie {
@@ -61,7 +64,7 @@ export class PhoneDatabase extends Dexie {
   /** Puts the copy of the server here, and on top of it what is still waiting. */
   takeCopy(copy: PhoneCopy) {
     return this.transaction('rw', this.all, async () => {
-      const { letter, lastNumber, shop, items, customers } = copy;
+      const { letter, lastNumber, shop, day, items, customers } = copy;
       const here = await this.about.get(1);
       await this.about.put({
         id: 1,
@@ -69,6 +72,7 @@ export class PhoneDatabase extends Dexie {
         // A bill that waits here has a number the server does not know yet.
         lastNumber: Math.max(lastNumber, here?.lastNumber ?? 0),
         shop,
+        day,
       });
       await this.items.clear();
       await this.items.bulkPut(items);
@@ -100,6 +104,14 @@ export class PhoneDatabase extends Dexie {
         .modify((customer) => {
           customer.owesPaise += content.udhaarPaise;
         });
+    } else if (kind === 'day.open') {
+      const shopDay = dayOf(new Date(content.openedAt));
+      const about = await this.about.get(1);
+      if ((about?.day?.shopDay ?? '') < shopDay) {
+        await this.about.update(1, {
+          day: { shopDay, openedAt: content.openedAt, isClosed: false },
+        });
+      }
     }
   }
 }

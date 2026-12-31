@@ -66,10 +66,18 @@ export const copyForPhone = (member: Member, deviceId: string) =>
        left join udhaar_entries u on u.shop_id = c.shop_id and u.customer_id = c.id
        group by c.id`,
     );
+    const { rows: days } = await client.query<NonNullable<PhoneCopy['day']>>(
+      `select s.shop_day as "shopDay",
+         to_char(s.opened_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as "openedAt",
+         exists (select from day_closes c
+           where c.shop_id = s.shop_id and c.shop_day = s.shop_day) as "isClosed"
+       from day_sessions s order by s.shop_day desc limit 1`,
+    );
     return {
       letter,
       lastNumber: numbers[0]?.last ?? 0,
       shop: shops[0]!,
+      day: days[0] ?? null,
       items,
       customers,
     };

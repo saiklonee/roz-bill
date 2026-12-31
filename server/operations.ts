@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import pg, { type PoolClient } from 'pg';
 import {
   operationSchema,
@@ -11,6 +10,7 @@ import { billTotals } from '../lib/rules/bill-totals.ts';
 import { lineAmount, type Unit } from '../lib/rules/money.ts';
 import { shopDay } from '../lib/rules/shop-day.ts';
 import { inShop, type Member } from './db.ts';
+import { decide, printOf, type Before } from './seen-before.ts';
 
 /** Stops the transaction. The phone keeps the operation and shows the reason. */
 class Refused extends Error {
@@ -23,7 +23,7 @@ class Refused extends Error {
 
 /**
  * Does one thing that a phone sent, in one transaction: all of it or nothing.
- * An id that was here before changes nothing.
+ * An id that was here before changes nothing: see seen-before.ts.
  */
 export async function runOperation(
   member: Member,
@@ -43,25 +43,23 @@ export async function runOperation(
         'select pg_advisory_xact_lock(hashtextextended($1, 0))',
         [operation.id],
       );
-      const { rowCount } = await client.query(
-        'select from operations where id = $1',
+      const { rows } = await client.query<Before>(
+        'select kind, content_hash from operations where id = $1',
         [operation.id],
       );
-      // Stage 6 also looks at content_hash: the same id with other content is refused.
-      if (rowCount) return;
+      const now = {
+        kind: operation.kind,
+        // As the phone sent it. What our own checks make of it can change with the next version.
+        content_hash: printOf((sent as Operation).content),
+      };
+      const decision = decide(now, rows[0]);
+      if (decision === 'different') throw new Refused('differentContent');
+      if (decision === 'same') return;
       await work(client, member, deviceId, operation);
       await client.query(
         `insert into operations (id, shop_id, device_id, kind, content_hash, result)
          values ($1, $2, $3, $4, $5, '{}')`,
-        [
-          operation.id,
-          member.shopId,
-          deviceId,
-          operation.kind,
-          createHash('sha256')
-            .update(JSON.stringify(operation.content))
-            .digest('hex'),
-        ],
+        [operation.id, member.shopId, deviceId, now.kind, now.content_hash],
       );
     });
     return { id: operation.id };
@@ -77,13 +75,15 @@ function reasonOf(error: unknown): Refusal | undefined {
   if (error instanceof Refused) return error.reason;
   if (!(error instanceof pg.DatabaseError)) return undefined;
   if (error.constraint === 'bills_shop_id_number_key') return 'numberTaken';
+  // Another shop has this id. This shop can not see that, but the table can.
+  if (error.constraint === 'operations_pkey') return 'differentContent';
   if (error.constraint === 'bills_shop_id_customer_id_fkey') {
     return 'unknownCustomer';
   }
   return undefined;
 }
 
-function work(
+async function work(
   client: PoolClient,
   member: Member,
   deviceId: string,
@@ -121,10 +121,50 @@ function work(
         ],
       );
     }
+    case 'day.open': {
+      const { openingPaise, openedAt } = operation.content;
+      // Two phones can open the same day. The first one counts.
+      return client.query(
+        `insert into day_sessions (shop_id, shop_day, opening_cash_paise, opened_by, opened_at)
+         values ($1, $2, $3, $4, $5) on conflict (shop_id, shop_day) do nothing`,
+        [
+          member.shopId,
+          shopDay(notInFuture(openedAt)),
+          openingPaise,
+          member.userId,
+          openedAt,
+        ],
+      );
+    }
+    case 'cash.move': {
+      if (member.role !== 'owner') throw new Refused('ownerOnly');
+      const { id, direction, reason, note, amountPaise, at } =
+        operation.content;
+      return client.query(
+        `insert into cash_movements (id, shop_id, direction, reason, note, amount_paise, shop_day)
+         values ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          id,
+          member.shopId,
+          direction,
+          reason,
+          note,
+          amountPaise,
+          shopDay(notInFuture(at)),
+        ],
+      );
+    }
   }
 }
 
 const day = 24 * 60 * 60 * 1000;
+
+/** A phone with a wrong date would put things on a day that has not come yet. */
+function notInFuture(time: string) {
+  const moment = new Date(time);
+  if (moment.getTime() > Date.now() + day) throw new Refused('wrongTime');
+  return moment;
+}
 
 async function createBill(
   client: PoolClient,
@@ -132,8 +172,7 @@ async function createBill(
   deviceId: string,
   bill: NewBill,
 ) {
-  const soldAt = new Date(bill.soldAt);
-  if (soldAt.getTime() > Date.now() + day) throw new Refused('wrongTime');
+  const soldAt = notInFuture(bill.soldAt);
 
   const { rows: items } = await client.query<{
     id: string;

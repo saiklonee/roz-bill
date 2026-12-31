@@ -41,9 +41,10 @@ test('a new person makes a shop, and coming back opens it', async ({
     page.getByRole('link', { name: 'Add your first items' }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Open my shop' }).click();
+  // The name on the board above the shutter.
   await expect(
-    page.getByText('Asha Stores').filter({ visible: true }),
-  ).toHaveCount(1);
+    page.getByRole('heading', { name: 'Asha Stores' }),
+  ).toBeVisible();
   await page.goto('/');
   await expect(page).toHaveURL(/\/shop\/[0-9a-f-]{36}$/);
 });

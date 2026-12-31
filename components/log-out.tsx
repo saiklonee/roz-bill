@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { forgetShop } from '../lib/phone/app-copy';
 import { login } from '../lib/login';
 import { useWords } from '../lib/words';
 import { toast } from './toast';
@@ -20,6 +21,7 @@ export function LogOut({
     if (isBlocked) return toast(words.logOutWaiting);
     const { error } = await login.signOut().catch(() => ({ error: true }));
     if (error) return toast(words.loginFailed);
+    forgetShop();
     router.replace('/');
     // Also forgets the pages of this person that the browser kept.
     router.refresh();

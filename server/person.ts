@@ -10,7 +10,11 @@ export const getPerson = cache(async () => {
   // Reads the request first, so that no page is ever built with one person in it.
   const requestHeaders = await headers();
   if (!loginIsReady()) return undefined;
-  const session = await getAuth().api.getSession({ headers: requestHeaders });
+  // A page can not send a new cookie, so only app/api makes the login longer.
+  const session = await getAuth().api.getSession({
+    headers: requestHeaders,
+    query: { disableRefresh: true },
+  });
   return session?.user;
 });
 
@@ -43,8 +47,12 @@ export async function requireOwner(shopId: string): Promise<Member> {
 
 /** For app/api: who is asking, or the answer that refuses. A program can not follow a redirect to a login. */
 export async function apiMember(shopId: string): Promise<Member | Response> {
-  const person = await getPerson();
-  if (!person) return new Response(null, { status: 401 });
+  // At most once a day this makes the login longer, so who uses the app stays logged in.
+  const session = loginIsReady()
+    ? await getAuth().api.getSession({ headers: await headers() })
+    : null;
+  if (!session) return new Response(null, { status: 401 });
+  const person = session.user;
   const shop = await findShop(person.id, shopId);
   if (!shop) return new Response(null, { status: 404 });
   return { userId: person.id, shopId, role: shop.role };

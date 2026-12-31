@@ -13,6 +13,14 @@ export interface Customer {
   owesPaise: number;
 }
 
+export interface OpenedDay {
+  /** A date, such as 2026-12-31. */
+  shopDay: string;
+  openedAt: string;
+  /** The cash was counted. */
+  isClosed: boolean;
+}
+
 /** What the server gives a phone, so that it can make bills without internet. */
 export interface PhoneCopy {
   /** The letter of this phone, for the numbers of its bills: A-102. */
@@ -24,6 +32,8 @@ export interface PhoneCopy {
     upiId: string | null;
     staffDiscountPercent: number;
   };
+  /** The last day that was opened, or nothing before the first one. */
+  day: OpenedDay | null;
   items: PhoneItem[];
   customers: Customer[];
 }

@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { billMessage, whatsAppAddress } from '../lib/bill-message';
 import type { Waiting } from '../lib/phone/database';
 import { useTill } from '../lib/phone/till';
@@ -11,13 +10,14 @@ import { formatMoney as money, lineAmount } from '../lib/rules/money';
 import { shopDay } from '../lib/rules/shop-day';
 import { showQuantity } from '../lib/show-quantity';
 import { showDay, showTime } from '../lib/show-time';
-import { useLanguage, useWords } from '../lib/words';
+import { useLanguage, useWords, type Words } from '../lib/words';
 import type { SavedBill } from '../server/bills';
 import { Icon } from './icon';
 import { Modal } from './modal';
 import { Page } from './page';
 import { useShop } from './shop-frame';
 import { toast } from './toast';
+import { useFreshPage } from './use-fresh-page';
 
 type ListedBill = SavedBill & { isWaiting?: boolean };
 
@@ -26,26 +26,23 @@ export function BillsPage({
   bills,
   isNewest,
   older,
+  isOnlyPhone = false,
 }: {
   bills: SavedBill[];
   /** The bills on the phone belong only above the newest ones. */
   isNewest: boolean;
   /** The time where the next page starts, if there is one. */
   older?: string;
+  /** Without internet: the bills of the server are not here. */
+  isOnlyPhone?: boolean;
 }) {
   const words = useWords();
   const language = useLanguage();
-  const router = useRouter();
   const shop = useShop();
   const { waiting, customers, retry } = useTill();
   const [openId, setOpenId] = useState<string>();
 
-  // When something was sent, the list of the server has more in it.
-  const before = useRef(waiting.length);
-  useEffect(() => {
-    if (waiting.length < before.current) router.refresh();
-    before.current = waiting.length;
-  }, [waiting.length, router]);
+  useFreshPage();
 
   const known = new Set(bills.map((bill) => bill.id));
   const onPhone = waiting.flatMap((operation): ListedBill[] => {
@@ -101,7 +98,9 @@ export function BillsPage({
                   className="flex items-center justify-between gap-3 pt-3"
                 >
                   <span>
-                    <span className="font-semibold">{nameOf(operation)}</span>
+                    <span className="font-semibold">
+                      {nameOf(operation, words)}
+                    </span>
                     <span className="block text-muted">
                       {words.refusals[operation.refused!]}
                     </span>
@@ -124,7 +123,11 @@ export function BillsPage({
             {words.waitingText}
           </p>
         )}
-        {all.length === 0 && <p className="text-muted">{words.billsEmpty}</p>}
+        {isOnlyPhone ? (
+          <p className="mb-3 text-muted">{words.onlyOnPhone}</p>
+        ) : (
+          all.length === 0 && <p className="text-muted">{words.billsEmpty}</p>
+        )}
         <ul>
           {all.map((bill, index) => (
             <li key={bill.id}>
@@ -174,9 +177,19 @@ export function BillsPage({
 }
 
 /** What was refused, in a word that the person knows. */
-function nameOf({ kind, content }: Waiting) {
-  if (kind === 'bill.create') return content.number;
-  return kind === 'bill.cancel' ? '' : content.name;
+function nameOf({ kind, content }: Waiting, words: Words) {
+  switch (kind) {
+    case 'bill.create':
+      return content.number;
+    case 'bill.cancel':
+      return words.cancelBill;
+    case 'day.open':
+      return words.openShop;
+    case 'cash.move':
+      return `${words.cashReasons[content.reason]}, ${money(content.amountPaise)}`;
+    default:
+      return content.name;
+  }
 }
 
 function BillWindow({

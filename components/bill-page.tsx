@@ -7,7 +7,7 @@ import {
   whatsAppAddress,
   type BillToShow,
 } from '../lib/bill-message';
-import { DemoTill, useTill } from '../lib/phone/till';
+import { DemoTill, useShopDay, useTill } from '../lib/phone/till';
 import type { Customer, PhoneItem } from '../lib/phone/copy';
 import { photoUrl } from '../lib/photo';
 import { billTotals } from '../lib/rules/bill-totals';
@@ -43,6 +43,7 @@ type Window =
   | { kind: 'quantity'; item: PhoneItem }
   | { kind: 'new'; name: string; barcode: string | null }
   | { kind: 'scan' }
+  | { kind: 'closed'; item: PhoneItem }
   | { kind: 'discount' };
 
 /** The practice bill has the sample items, and nothing of it is saved. */
@@ -58,6 +59,7 @@ export function BillPage({ isPractice = false }: { isPractice?: boolean }) {
   const words = useWords();
   const shop = useShop();
   const till = useTill();
+  const { state, today } = useShopDay();
   const [lines, setLines] = useState<Line[]>([]);
   const [discount, setDiscount] = useState(0);
   const [isPaying, setPaying] = useState(false);
@@ -81,6 +83,10 @@ export function BillPage({ isPractice = false }: { isPractice?: boolean }) {
   const totals = billTotals(sold, Math.min(discount, mostDiscount));
   const total = totals.totalPaise;
 
+  // On a closed day it asks once, and once more after the shop was closed for the day.
+  const askedKey = `asked:${shop.id}`;
+  const asked = `${today} ${state}`;
+
   const quantityOf = (item: PhoneItem) =>
     done ? 0 : (lines.find((line) => line.item.id === item.id)?.quantity ?? 0);
 
@@ -101,6 +107,16 @@ export function BillPage({ isPractice = false }: { isPractice?: boolean }) {
 
   /** One tap adds one piece. For a loose item it asks how much. */
   function tap(item: PhoneItem) {
+    if (
+      (lines.length === 0 || done) &&
+      (state === 'notOpened' || state === 'closed') &&
+      localStorage.getItem(askedKey) !== asked
+    ) {
+      setOpen({ kind: 'closed', item });
+    } else put(item);
+  }
+
+  function put(item: PhoneItem) {
     if (item.unit === 'piece') setQuantity(item, quantityOf(item) + 1);
     else setOpen({ kind: 'quantity', item });
   }
@@ -368,6 +384,17 @@ export function BillPage({ isPractice = false }: { isPractice?: boolean }) {
           onClose={() => setOpen(undefined)}
         />
       )}
+      {open?.kind === 'closed' && (
+        <ClosedWindow
+          isCounted={state === 'closed'}
+          onClose={() => setOpen(undefined)}
+          onBill={() => {
+            localStorage.setItem(askedKey, asked);
+            setOpen(undefined);
+            put(open.item);
+          }}
+        />
+      )}
       {open?.kind === 'scan' && (
         <ScanWindow onCode={onCode} onClose={() => setOpen(undefined)} />
       )}
@@ -424,6 +451,52 @@ function NotReady() {
         ))}
       </div>
     </>
+  );
+}
+
+/** The first item on a day that is not open. */
+function ClosedWindow({
+  isCounted,
+  onClose,
+  onBill,
+}: {
+  /** The shop was closed today, and its cash counted. */
+  isCounted: boolean;
+  onClose: () => void;
+  onBill: () => void;
+}) {
+  const words = useWords();
+  const shop = useShop();
+  const button = 'touch rounded-xl p-3.5 text-center font-semibold';
+  return (
+    <Modal
+      title={isCounted ? words.closedToday : words.shopClosed}
+      onClose={onClose}
+    >
+      <div className="grid gap-3">
+        {isCounted ? (
+          <>
+            <p className="text-muted">{words.closedTodayText}</p>
+            <button type="button" onClick={onBill} className={`go ${button}`}>
+              {words.makeBill}
+            </button>
+          </>
+        ) : (
+          <>
+            <Link href={`/shop/${shop.id}/open`} className={`go ${button}`}>
+              {words.openShop}
+            </Link>
+            <button
+              type="button"
+              onClick={onBill}
+              className={`raised ${button}`}
+            >
+              {words.onlyBill}
+            </button>
+          </>
+        )}
+      </div>
+    </Modal>
   );
 }
 

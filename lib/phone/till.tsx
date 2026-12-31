@@ -12,8 +12,9 @@ import {
   type ReactNode,
 } from 'react';
 import type { NewBill, Operation } from '../operations';
+import { shopDay } from '../rules/shop-day';
 import { sampleCustomers, sampleItems, sampleShop } from '../sample';
-import type { Customer, PhoneCopy, PhoneItem } from './copy';
+import type { Customer, OpenedDay, PhoneCopy, PhoneItem } from './copy';
 import { PhoneDatabase, type Waiting } from './database';
 import { sync } from './sync';
 
@@ -24,6 +25,10 @@ export interface Till {
   /** The last try to reach the server did not work. */
   isOffline: boolean;
   shop?: PhoneCopy['shop'];
+  /** The last day that was opened. For today, use useShopDay. */
+  day: OpenedDay | null;
+  /** The letter in the numbers of this phone. */
+  letter?: string;
   /** Most sold first. */
   items: PhoneItem[];
   customers: Customer[];
@@ -46,11 +51,31 @@ export function useTill() {
   return till;
 }
 
+/** Is the shop open? "unknown" until this phone has its first copy. */
+export function useShopDay() {
+  const { isReady, day } = useTill();
+  const today = shopDay(new Date());
+  const isToday = day?.shopDay === today;
+  return {
+    today,
+    state: !isReady
+      ? 'unknown'
+      : !isToday
+        ? 'notOpened'
+        : day.isClosed
+          ? 'closed'
+          : 'open',
+    openedAt: isToday ? day.openedAt : undefined,
+    /** The last day before today, when nobody counted its cash. */
+    notCounted: day && !isToday && !day.isClosed ? day.shopDay : undefined,
+  } as const;
+}
+
 const inOrder = (items: PhoneItem[]) =>
   items.sort((a, b) => b.sold - a.sold || a.name.localeCompare(b.name));
 
 interface OnPhone {
-  about?: Pick<PhoneCopy, 'letter' | 'lastNumber' | 'shop'>;
+  about?: Pick<PhoneCopy, 'letter' | 'lastNumber' | 'shop' | 'day'>;
   items: PhoneItem[];
   customers: Customer[];
   waiting: Waiting[];
@@ -135,6 +160,8 @@ export function PhoneTill({
       isReady: !!data.about,
       isOffline,
       shop: data.about?.shop,
+      day: data.about?.day ?? null,
+      letter: data.about?.letter,
       items: data.items,
       customers: data.customers,
       nextNumber: data.about
@@ -169,6 +196,12 @@ export function DemoTill({ children }: { children: ReactNode }) {
 
   const till: Till = {
     isReady: true,
+    day: {
+      shopDay: shopDay(new Date()),
+      openedAt: sampleShop.openedAt,
+      isClosed: false,
+    },
+    letter: 'A',
     isOffline: false,
     shop: sampleShop.settings,
     items,

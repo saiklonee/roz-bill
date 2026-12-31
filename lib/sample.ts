@@ -1,9 +1,10 @@
 import type { OwnerItem } from './item.ts';
+import type { DayView, LatestBill, NowView, Paid } from './day.ts';
 import type { ItemPicture } from './item-art.ts';
 import type { Customer, PhoneItem } from './phone/copy.ts';
 
-// Sample data in the shape of the real data, for the demo shop, the practice bill and Today.
-// Stage 7 gives Today its real numbers.
+// Sample data in the shape of the real data, only for the demo shop and the practice bill.
+// Stage 9 makes a real demo shop, and then this can go.
 // The names of items and people are data, so they are not in the word files.
 
 const item = (
@@ -56,56 +57,57 @@ export const sampleCustomers = [
   customer('Imran', '9000000013', 76000),
 ];
 
-export type PaidWith = 'cash' | 'upi' | 'udhaar';
-
 const bill = (
   number: string,
   time: string,
   itemCount: number,
-  paidWith: PaidWith,
+  paidWith: keyof Paid,
   totalPaise: number,
-  customer?: string,
-) => ({
+  customer: string | null = null,
+): LatestBill => ({
+  id: number,
   number,
   soldAt: `2026-12-31T${time}:00+05:30`,
   itemCount,
-  paidWith,
+  paidPaise: { cash: 0, upi: 0, udhaar: 0, [paidWith]: totalPaise },
   totalPaise,
   customer,
 });
 
-export const sampleToday = {
+const picture = (id: string) => sampleItems.find((one) => one.id === id)!;
+
+export const sampleToday: DayView = {
   shopDay: '2026-12-31',
+  openedAt: '2026-12-31T07:12:00+05:30',
   salesPaise: 624000,
   billCount: 48,
   profitPaise: 91000,
+  withoutCost: 0,
   paidPaise: { cash: 348000, upi: 221000, udhaar: 55000 },
   drawer: {
     openingPaise: 50000,
-    udhaarPaidPaise: 40000,
-    moves: [{ reason: 'Paid to milk supplier', paise: -60000 }],
-    totalPaise: 378000,
+    billsPaise: 348000,
+    udhaarPaise: 40000,
+    inPaise: 0,
+    outPaise: 60000,
+    refundsPaise: 0,
+    moves: [
+      {
+        id: 'supplier',
+        direction: 'out',
+        reason: 'supplier',
+        note: 'Milk',
+        amountPaise: 60000,
+      },
+    ],
+    expectedPaise: 378000,
   },
   best: [
-    { name: 'Eggs', picture: 'egg', sold: 48 },
-    { name: 'Milk 500 ml', picture: 'milk', sold: 31 },
-    { name: 'Bread', picture: 'bread', sold: 14 },
-    { name: 'Glucose biscuits', picture: 'biscuit', sold: 12 },
-  ] satisfies { name: string; picture: ItemPicture; sold: number }[],
-  low: [
-    { name: 'Bath soap', picture: 'soap', left: 2 },
-    { name: 'Milk 500 ml', picture: 'milk', left: 3 },
-    { name: 'Glucose biscuits', picture: 'biscuit', left: 4 },
-  ] satisfies { name: string; picture: ItemPicture; left: number }[],
-  udhaar: {
-    totalPaise: 845000,
-    customerCount: 14,
-    most: [
-      { name: 'Suresh', paise: 125000 },
-      { name: 'Lata', paise: 98000 },
-      { name: 'Imran', paise: 76000 },
-    ],
-  },
+    { ...picture('egg'), quantity: 48 },
+    { ...picture('milk'), quantity: 31 },
+    { ...picture('bread'), quantity: 14 },
+    { ...picture('biscuit'), quantity: 12 },
+  ],
   latest: [
     bill('A-148', '18:42', 3, 'cash', 7400),
     bill('A-147', '18:35', 6, 'upi', 41200),
@@ -116,6 +118,24 @@ export const sampleToday = {
     bill('A-144', '17:51', 7, 'upi', 53400),
     bill('A-143', '17:40', 1, 'cash', 4500),
   ],
+  count: null,
+};
+
+export const sampleNow: NowView = {
+  low: [
+    { ...picture('soap'), left: 2 },
+    { ...picture('milk'), left: 3 },
+    { ...picture('biscuit'), left: 4 },
+  ],
+  udhaar: {
+    totalPaise: 845000,
+    customerCount: 14,
+    most: sampleCustomers.map(({ id, name, owesPaise }) => ({
+      id,
+      name,
+      paise: owesPaise,
+    })),
+  },
 };
 
 export const sampleShop = {

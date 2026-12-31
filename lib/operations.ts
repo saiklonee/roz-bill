@@ -50,6 +50,24 @@ const quickItemSchema = z.object({
   pricePaise: z.int().min(0).max(10_000_000),
 });
 
+const openSchema = z.object({
+  openingPaise: paise,
+  openedAt: z.iso.datetime(),
+});
+
+/** Why cash came in or went out without a bill. */
+export const cashReasons = ['supplier', 'home', 'change', 'other'] as const;
+export type CashReason = (typeof cashReasons)[number];
+
+const cashMoveSchema = z.object({
+  id: z.uuid(),
+  direction: z.enum(['in', 'out']),
+  reason: z.enum(cashReasons),
+  note: z.string().trim().max(80).nullable(),
+  amountPaise: paise.min(1),
+  at: z.iso.datetime(),
+});
+
 const id = z.uuid();
 export const operationSchema = z.discriminatedUnion('kind', [
   z.object({ id, kind: z.literal('bill.create'), content: billSchema }),
@@ -64,6 +82,8 @@ export const operationSchema = z.discriminatedUnion('kind', [
     kind: z.literal('item.quick_add'),
     content: quickItemSchema,
   }),
+  z.object({ id, kind: z.literal('day.open'), content: openSchema }),
+  z.object({ id, kind: z.literal('cash.move'), content: cashMoveSchema }),
 ]);
 export type Operation = z.infer<typeof operationSchema>;
 
@@ -84,6 +104,7 @@ export const refusals = [
   'unknownBill',
   'numberTaken',
   'ownerOnly',
+  'differentContent',
 ] as const;
 export type Refusal = (typeof refusals)[number];
 

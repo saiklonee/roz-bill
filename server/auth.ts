@@ -23,8 +23,8 @@ export const authOptions = () =>
         mapProfileToUser: () => ({ image: undefined }),
       },
     },
-    // shortcut: ends 90 days after the login. When the phone calls our API (stage 6),
-    // every call makes it longer.
+    // Ends after 90 days without the app. Every day on which a phone sends or fetches
+    // something makes it longer: see apiMember.
     session: { modelName: 'sessions', expiresIn: 90 * day },
     user: { modelName: 'users' },
     account: { modelName: 'accounts', encryptOAuthTokens: true },

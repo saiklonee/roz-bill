@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { DemoTill } from '../lib/phone/till';
-import { sampleShop, sampleToday } from '../lib/sample';
+import { sampleNow, sampleShop } from '../lib/sample';
 import { showTime } from '../lib/show-time';
 import { useLanguage, useWords } from '../lib/words';
 import { ShopFrame } from './shop-frame';
@@ -21,7 +21,7 @@ export function DemoShop({ children }: { children: ReactNode }) {
           person: { name: sampleShop.person, role: 'owner' },
           counts: {
             items: sampleShop.itemCount,
-            udhaar: sampleToday.udhaar.customerCount,
+            udhaar: sampleNow.udhaar.customerCount,
           },
           shops: [],
         }}

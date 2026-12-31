@@ -9,7 +9,7 @@ import {
   writeBarcode,
 } from 'zxing-wasm/writer';
 import { shopA } from '../db/seed';
-import { logInAs, newPerson, newShop } from './people';
+import { logInAs, newPerson, newShop, openDay } from './people';
 
 /** In Node there is no server that gives these files. */
 const wasm = (kind: string) =>
@@ -19,7 +19,7 @@ const wasm = (kind: string) =>
 prepareReader({ overrides: { wasmBinary: wasm('reader') } });
 prepareWriter({ overrides: { wasmBinary: wasm('writer') } });
 
-/** A new shop with bread for ₹45 and sugar for ₹48 a kg. */
+/** A new shop that is open, with bread for ₹45 and sugar for ₹48 a kg. */
 async function openShop(page: Page) {
   const person = await newPerson();
   const id = await newShop(person, 'Asha Stores', 'asha@upi');
@@ -29,6 +29,7 @@ async function openShop(page: Page) {
   await page.getByLabel('Price of Sugar, in ₹').fill('48');
   await page.getByRole('button', { name: 'Add 2 items' }).click();
   await expect(page.getByRole('link', { name: /^Bread/ })).toBeVisible();
+  await openDay(page, `/shop/${id}`, '500');
   return `/shop/${id}`;
 }
 
@@ -289,9 +290,13 @@ test('the server refuses strangers', async ({ page, request }) => {
 
 test('a practice bill is never sent', async ({ page, isMobile }) => {
   const shop = await openShop(page);
-  let sent = 0;
+  // Opening the day may still be on its way, so this looks at what is sent.
+  const sent: string[] = [];
   await page.route('**/api/sync', (route) => {
-    sent += 1;
+    const { operations } = route.request().postDataJSON() as {
+      operations: { kind: string }[];
+    };
+    sent.push(...operations.map((operation) => operation.kind));
     return route.continue();
   });
   await page.goto(`${shop}/bill?practice=1`);
@@ -303,5 +308,5 @@ test('a practice bill is never sent', async ({ page, isMobile }) => {
   await expect(bill.getByText('paid in cash')).toBeVisible();
   await page.goto(`${shop}/more/bills`);
   await expect(page.getByText('Your bills will be here.')).toBeVisible();
-  expect(sent).toBe(0);
+  expect(sent.filter((kind) => kind !== 'day.open')).toEqual([]);
 });

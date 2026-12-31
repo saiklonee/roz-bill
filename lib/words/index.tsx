@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, type ReactNode } from 'react';
-import { en } from './en.ts';
+import { en, type Words } from './en.ts';
 import { hi } from './hi.ts';
 import type { Language } from './language.ts';
 
@@ -27,3 +27,4 @@ export function WordsProvider({
 
 export const useLanguage = () => useContext(LanguageContext);
 export const useWords = () => languages[useLanguage()];
+export type { Words };

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { useTill } from '../lib/phone/till';
+import { useShopDay, useTill } from '../lib/phone/till';
 import { useWords } from '../lib/words';
 import { Avatar } from './avatar';
 import { Icon } from './icon';
@@ -141,15 +141,10 @@ function Sidebar() {
       </div>
       <div className="mt-auto flex flex-col gap-2.5">
         <WaitingNote className="self-start pl-3 small:sr-only" />
-        <button
-          type="button"
-          onClick={() => toast(words.notReady)}
-          title={words.closeShop}
+        <ShutterLink
           className={`${rowClass} quiet text-muted`}
-        >
-          <Icon name="closeShop" />
-          <span className="small:sr-only">{words.closeShop}</span>
-        </button>
+          nameClass="small:sr-only"
+        />
         {/* The narrow sidebar has no room for three. There it is on the page "More". */}
         <div className="flex items-center justify-between pl-3 text-muted small:hidden">
           <span>{words.theme}</span>
@@ -169,6 +164,53 @@ function Sidebar() {
         </div>
       </div>
     </nav>
+  );
+}
+
+/** Open shop, Close shop or Count again: what comes next for this person, if anything. */
+export function ShutterLink({
+  className,
+  nameClass,
+}: {
+  className: string;
+  nameClass?: string;
+}) {
+  const words = useWords();
+  const { id, person } = useShop();
+  const { state } = useShopDay();
+  const isOwner = person.role === 'owner';
+  if (state === 'unknown' || (state !== 'notOpened' && !isOwner)) return null;
+  const name = {
+    notOpened: words.openShop,
+    open: words.closeShop,
+    closed: words.countAgain,
+  }[state];
+  const inside = (
+    <>
+      <Icon name="closeShop" />
+      <span className={nameClass}>{name}</span>
+    </>
+  );
+  if (id === 'demo') {
+    return (
+      <button
+        type="button"
+        onClick={() => toast(words.demoOnly)}
+        title={name}
+        className={className}
+      >
+        {inside}
+      </button>
+    );
+  }
+  return (
+    <Link
+      href={`/shop/${id}/${state === 'notOpened' ? 'open' : 'close'}`}
+      title={name}
+      className={className}
+    >
+      {inside}
+    </Link>
   );
 }
 
