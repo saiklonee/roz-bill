@@ -13,7 +13,7 @@
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc",
     "test": "vitest run",
-    "test:mine": "vitest run --config vitest.mine.config.ts",
+    "test:mine": "vitest run",
     "test:e2e": "playwright test",
     "db:start": "docker compose up -d --wait",
     "db:migrate": "node --env-file-if-exists=.env db/run.ts migrate",
