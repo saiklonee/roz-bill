@@ -30,7 +30,10 @@ export interface SavedBill {
 export const billsPerPage = 50;
 
 /** The newest bills. "before" is the time of the last bill of the page above. */
-export const listBills = (member: Member, before?: Date) =>
+export const listBills = (
+  member: Member,
+  { before, id }: { before?: Date; id?: string } = {},
+) =>
   inShop(member, async (client) => {
     const { rows } = await client.query<SavedBill>(
       `select b.id, b.number, b.shop_day as "shopDay",
@@ -51,9 +54,12 @@ export const listBills = (member: Member, before?: Date) =>
        from bills b
        join shop_members m on m.shop_id = b.shop_id and m.user_id = b.made_by
        left join customers c on c.shop_id = b.shop_id and c.id = b.customer_id
-       where $1::timestamptz is null or b.sold_at < $1
+       where ($1::timestamptz is null or b.sold_at < $1) and ($2::uuid is null or b.id = $2)
        order by b.sold_at desc, b.id limit ${billsPerPage}`,
-      [before ?? null],
+      [before ?? null, id ?? null],
     );
     return rows;
   });
+
+export const findBill = async (member: Member, id: string) =>
+  (await listBills(member, { id }))[0];

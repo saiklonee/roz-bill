@@ -2,6 +2,7 @@ import pg, { type PoolClient } from 'pg';
 import {
   operationSchema,
   type NewBill,
+  type Received,
   type Operation,
   type Refusal,
   type SyncAnswer,
@@ -77,7 +78,10 @@ function reasonOf(error: unknown): Refusal | undefined {
   if (error.constraint === 'bills_shop_id_number_key') return 'numberTaken';
   // Another shop has this id. This shop can not see that, but the table can.
   if (error.constraint === 'operations_pkey') return 'differentContent';
-  if (error.constraint === 'bills_shop_id_customer_id_fkey') {
+  if (
+    error.constraint === 'bills_shop_id_customer_id_fkey' ||
+    error.constraint === 'payments_shop_id_customer_id_fkey'
+  ) {
     return 'unknownCustomer';
   }
   return undefined;
@@ -101,6 +105,17 @@ async function work(
         [id, member.shopId, name, phone],
       );
     }
+    case 'customer.phone': {
+      const { customerId, phone } = operation.content;
+      const { rowCount } = await client.query(
+        'update customers set phone = $2 where id = $1',
+        [customerId, phone],
+      );
+      if (!rowCount) throw new Refused('unknownCustomer');
+      return;
+    }
+    case 'udhaar.receive':
+      return receiveUdhaar(client, member, operation.content);
     case 'item.quick_add': {
       const { id, name, barcode, unit, pricePaise } = operation.content;
       // Two phones can meet the same new packet. The second one is saved without the barcode,
@@ -258,9 +273,18 @@ async function createBill(
   ] as const) {
     if (amount === 0) continue;
     await client.query(
-      `insert into payments (shop_id, kind, method, amount_paise, bill_id, customer_id, shop_day)
-       values ($1, 'bill', $2, $3, $4, $5, $6)`,
-      [member.shopId, method, amount, bill.id, bill.customerId, today],
+      `insert into payments (shop_id, kind, method, amount_paise, bill_id, customer_id, shop_day,
+         received_at)
+       values ($1, 'bill', $2, $3, $4, $5, $6, $7)`,
+      [
+        member.shopId,
+        method,
+        amount,
+        bill.id,
+        bill.customerId,
+        today,
+        bill.soldAt,
+      ],
     );
   }
   if (bill.udhaarPaise > 0) {
@@ -270,6 +294,35 @@ async function createBill(
       [member.shopId, bill.customerId, bill.udhaarPaise, bill.id],
     );
   }
+}
+
+/**
+ * The payment puts the money into the drawer of that day, and the entry lowers the balance.
+ * More than the balance is fine: the money is in the shop already, and the phone has asked.
+ */
+async function receiveUdhaar(
+  client: PoolClient,
+  member: Member,
+  { id, customerId, amountPaise, method, at }: Received,
+) {
+  await client.query(
+    `insert into payments (id, shop_id, kind, method, amount_paise, customer_id, shop_day, received_at)
+     values ($1, $2, 'udhaar', $3, $4, $5, $6, $7)`,
+    [
+      id,
+      member.shopId,
+      method,
+      amountPaise,
+      customerId,
+      shopDay(notInFuture(at)),
+      at,
+    ],
+  );
+  await client.query(
+    `insert into udhaar_entries (shop_id, customer_id, kind, amount_paise, payment_id)
+     values ($1, $2, 'paid', $3, $4)`,
+    [member.shopId, customerId, -amountPaise, id],
+  );
 }
 
 /** The bill stays. Its stock comes back, the money is given back and the udhaar goes down. */

@@ -18,6 +18,8 @@ export async function sync(
   database: PhoneDatabase,
   shopId: string,
   userId: string,
+  /** The server took something. */
+  onSent: () => void,
 ) {
   const deviceId = deviceIdOf(shopId, userId);
   // The server only knows this phone after its first copy.
@@ -55,6 +57,7 @@ export async function sync(
         else await database.waiting.delete(operation.order);
       }
     });
+    onSent();
   }
   await fetchCopy(database, shopId, deviceId);
 }

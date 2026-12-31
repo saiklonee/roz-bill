@@ -104,6 +104,15 @@ export class PhoneDatabase extends Dexie {
         .modify((customer) => {
           customer.owesPaise += content.udhaarPaise;
         });
+    } else if (kind === 'udhaar.receive') {
+      await this.customers
+        .where('id')
+        .equals(content.customerId)
+        .modify((customer) => {
+          customer.owesPaise -= content.amountPaise;
+        });
+    } else if (kind === 'customer.phone') {
+      await this.customers.update(content.customerId, { phone: content.phone });
     } else if (kind === 'day.open') {
       const shopDay = dayOf(new Date(content.openedAt));
       const about = await this.about.get(1);

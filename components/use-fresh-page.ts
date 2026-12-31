@@ -1,6 +1,9 @@
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useTill } from '../lib/phone/till';
+
+/** Longer than a page takes to load. */
+const justNow = 10_000;
 
 /**
  * Asks the server for this page again when something of this phone was sent, and when someone
@@ -8,12 +11,12 @@ import { useTill } from '../lib/phone/till';
  */
 export function useFreshPage() {
   const router = useRouter();
-  const { waiting } = useTill();
-  const before = useRef(waiting.length);
+  const { sentAt } = useTill();
   useEffect(() => {
-    if (waiting.length < before.current) router.refresh();
-    before.current = waiting.length;
-  }, [waiting.length, router]);
+    // Also when it was sent just before this page came on the screen. The server may have made
+    // the page earlier than that, for example Today without the cash of the opening.
+    if (Date.now() - sentAt < justNow) router.refresh();
+  }, [sentAt, router]);
 
   useEffect(() => {
     const onSeen = () => {

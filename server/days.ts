@@ -13,6 +13,7 @@ import { isLow } from '../lib/item.ts';
 import { expectedCash } from '../lib/rules/expected-cash.ts';
 import { inShop, type Member } from './db.ts';
 import { listItems } from './items.ts';
+import { whoOwes } from './who-owes.ts';
 
 // Sales, profit and cash of the shop days. Only for the owner.
 
@@ -50,16 +51,15 @@ export const closeDay = (
     return readDay(client, shopDay);
   });
 
-// The newest count of the day "d". A bill that was sold before the count but reached the server
-// after it had its cash in the drawer already. So what was expected then goes up now.
+// The newest count of the day "d". Cash that came in before the count, but that the server heard of
+// after it, was in the drawer already. So what was expected then goes up now.
 const newestCount = `
   (select json_build_object(
      'countedPaise', c.counted_paise,
      'expectedPaise', c.expected_paise + coalesce((
         select sum(p.amount_paise) from payments p
-        join bills b on b.shop_id = p.shop_id and b.id = p.bill_id
-        where p.kind = 'bill' and p.method = 'cash' and b.shop_day = c.shop_day
-          and b.created_at > c.created_at and b.sold_at <= c.created_at), 0),
+        where p.kind <> 'refund' and p.method = 'cash' and p.shop_day = c.shop_day
+          and p.created_at > c.created_at and p.received_at <= c.created_at), 0),
      'lateBills', (select count(*) from bills b
         where b.shop_day = c.shop_day and b.created_at > c.created_at))
    from day_closes c where c.shop_day = d.shop_day
@@ -190,19 +190,7 @@ async function readDay(client: PoolClient, shopDay: string): Promise<DayView> {
 /** What runs low and who owes money, for the page Today. */
 export async function getNow(member: Member): Promise<NowView> {
   const items = await listItems(member);
-  const owed = await forOwner(member, async (client) => {
-    const { rows } = await client.query<{
-      id: string;
-      name: string;
-      paise: number;
-    }>(
-      `select c.id, c.name, sum(u.amount_paise) as paise
-       from customers c
-       join udhaar_entries u on u.shop_id = c.shop_id and u.customer_id = c.id
-       group by c.id having sum(u.amount_paise) > 0 order by 3 desc, c.name`,
-    );
-    return rows;
-  });
+  const owed = await forOwner(member, whoOwes);
   return {
     low: items
       .filter(isLow)

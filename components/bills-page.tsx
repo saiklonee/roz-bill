@@ -187,12 +187,16 @@ function nameOf({ kind, content }: Waiting, words: Words) {
       return words.openShop;
     case 'cash.move':
       return `${words.cashReasons[content.reason]}, ${money(content.amountPaise)}`;
+    case 'udhaar.receive':
+      return `${words.receivePayment}, ${money(content.amountPaise)}`;
+    case 'customer.phone':
+      return content.phone;
     default:
       return content.name;
   }
 }
 
-function BillWindow({
+export function BillWindow({
   bill,
   onClose,
 }: {

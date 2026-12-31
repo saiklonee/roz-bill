@@ -6,6 +6,7 @@ import { itemSchema, stockCountSchema } from '../../../lib/item';
 import type { DayView } from '../../../lib/day';
 import { shopDay } from '../../../lib/rules/shop-day';
 import { profileSchema, shopSettingsSchema } from '../../../lib/settings';
+import { findBill } from '../../../server/bills';
 import { closeDay } from '../../../server/days';
 import {
   archiveItem,
@@ -118,4 +119,11 @@ export async function closeDayAction(
     day = await closeDay(owner, count.data);
   });
   return outcome === 'saved' ? day! : 'notSaved';
+}
+
+/** One bill, for the udhaar page of a customer. */
+export async function getBillAction(shopId: string, billId: unknown) {
+  const member = await requireMember(shopId);
+  const id = z.uuid().safeParse(billId);
+  return id.success ? findBill(member, id.data) : undefined;
 }

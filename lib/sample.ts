@@ -1,3 +1,4 @@
+import type { UdhaarChange } from '../server/udhaar';
 import type { OwnerItem } from './item.ts';
 import type { DayView, LatestBill, NowView, Paid } from './day.ts';
 import type { ItemPicture } from './item-art.ts';
@@ -56,6 +57,21 @@ export const sampleCustomers = [
   customer('Lata', '9000000012', 98000),
   customer('Imran', '9000000013', 76000),
 ];
+
+/** Each sample customer has one bill on udhaar. */
+export const sampleChanges = (customerId: string): UdhaarChange[] =>
+  sampleCustomers
+    .filter((one) => one.id === customerId)
+    .map(({ id, owesPaise }, index) => ({
+      id,
+      kind: 'given',
+      amountPaise: owesPaise,
+      at: '2026-12-30T18:40:00+05:30',
+      billId: null,
+      billNumber: `A-${118 + index}`,
+      paymentId: null,
+      method: null,
+    }));
 
 const bill = (
   number: string,

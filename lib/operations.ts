@@ -33,14 +33,25 @@ const billSchema = z.object({
 });
 export type NewBill = z.infer<typeof billSchema>;
 
+const phone = z.string().regex(/^[6-9]\d{9}$/);
+
 const customerSchema = z.object({
   id: z.uuid(),
   name: z.string().trim().min(1).max(80),
-  phone: z
-    .string()
-    .regex(/^[6-9]\d{9}$/)
-    .nullable(),
+  phone: phone.nullable(),
 });
+
+const customerPhoneSchema = z.object({ customerId: z.uuid(), phone });
+
+/** A customer pays udhaar back, all of it or a part. */
+const receiveSchema = z.object({
+  id: z.uuid(),
+  customerId: z.uuid(),
+  amountPaise: paise.min(1),
+  method: z.enum(['cash', 'upi']),
+  at: z.iso.datetime(),
+});
+export type Received = z.infer<typeof receiveSchema>;
 
 const quickItemSchema = z.object({
   id: z.uuid(),
@@ -77,6 +88,12 @@ export const operationSchema = z.discriminatedUnion('kind', [
     content: z.object({ billId: z.uuid() }),
   }),
   z.object({ id, kind: z.literal('customer.create'), content: customerSchema }),
+  z.object({
+    id,
+    kind: z.literal('customer.phone'),
+    content: customerPhoneSchema,
+  }),
+  z.object({ id, kind: z.literal('udhaar.receive'), content: receiveSchema }),
   z.object({
     id,
     kind: z.literal('item.quick_add'),

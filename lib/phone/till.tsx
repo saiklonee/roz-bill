@@ -35,6 +35,8 @@ export interface Till {
   /** The number that the next bill gets. */
   nextNumber: string;
   waiting: Waiting[];
+  /** When the server last took something of this phone, in milliseconds. 0 before the first time. */
+  sentAt: number;
   /** Saves the bill on the phone and gives it back with its number. */
   saveBill: (bill: Omit<NewBill, 'number'>) => Promise<NewBill>;
   save: (operation: Operation) => Promise<void>;
@@ -98,6 +100,7 @@ export function PhoneTill({
     waiting: [],
   });
   const [isOffline, setOffline] = useState(false);
+  const [sentAt, setSentAt] = useState(0);
   const running = useRef<Promise<boolean>>(undefined);
 
   useEffect(() => {
@@ -117,7 +120,9 @@ export function PhoneTill({
   const refresh = useCallback(async () => {
     // One at a time. Who asks while it runs also wants what they just saved, so it runs again.
     await running.current;
-    running.current ??= sync(database, shopId, userId)
+    running.current ??= sync(database, shopId, userId, () =>
+      setSentAt(Date.now()),
+    )
       .then(
         () => {
           setOffline(false);
@@ -168,6 +173,7 @@ export function PhoneTill({
         ? `${data.about.letter}-${data.about.lastNumber + 1}`
         : '',
       waiting: data.waiting,
+      sentAt,
       async saveBill(bill) {
         const saved = await database.saveBill(bill);
         void refresh();
@@ -183,7 +189,7 @@ export function PhoneTill({
         await refresh();
       },
     }),
-    [data, database, isOffline, refresh],
+    [data, database, isOffline, sentAt, refresh],
   );
   return <TillContext value={till}>{children}</TillContext>;
 }
@@ -208,6 +214,7 @@ export function DemoTill({ children }: { children: ReactNode }) {
     customers,
     nextNumber: `A-${last + 1}`,
     waiting: [],
+    sentAt: 0,
     async saveBill(bill) {
       setLast(last + 1);
       setCustomers(
@@ -222,6 +229,19 @@ export function DemoTill({ children }: { children: ReactNode }) {
     async save({ kind, content }) {
       if (kind === 'customer.create') {
         setCustomers([...customers, { ...content, owesPaise: 0 }]);
+      } else if (kind === 'udhaar.receive' || kind === 'customer.phone') {
+        setCustomers(
+          customers.map((customer) =>
+            customer.id !== content.customerId
+              ? customer
+              : 'phone' in content
+                ? { ...customer, phone: content.phone }
+                : {
+                    ...customer,
+                    owesPaise: customer.owesPaise - content.amountPaise,
+                  },
+          ),
+        );
       } else if (kind === 'item.quick_add') {
         setItems([
           ...items,

@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { shopA } from '../db/seed';
-import { logInAs, newPerson, newShop, openDay } from './people';
+import { logInAs, newPerson, newShop, newStaff, openDay } from './people';
 
 async function closedShop(page: Page) {
   const person = await newPerson();
@@ -121,11 +120,51 @@ test('a whole day: closed, one bill, open, cash out, close, and count again', as
   await expect(page.getByText('Paid a supplier, Milk')).toBeVisible();
 });
 
+test('Today shows the opening cash, also when its page was made before the server had it', async ({
+  page,
+}) => {
+  const shop = await closedShop(page);
+  await page.goto(`${shop}/open`);
+  // The opening waits until the page Today was made, and the page waits until the opening is sent.
+  let pageIsMade = () => {};
+  const made = new Promise<void>((done) => (pageIsMade = done));
+  let isSent = () => {};
+  const sent = new Promise<void>((done) => (isSent = done));
+  let isFirst = true;
+  await page.route('**/api/sync', async (route) => {
+    await made;
+    await route.continue();
+    await page.waitForResponse('**/api/sync');
+    isSent();
+  });
+  await page.route(
+    (url) => url.pathname === shop,
+    async (route) => {
+      if (!isFirst || !route.request().headers()['rsc'])
+        return route.continue();
+      isFirst = false;
+      const response = await route.fetch();
+      pageIsMade();
+      await sent;
+      await new Promise((done) => setTimeout(done, 300));
+      await route.fulfill({ response });
+    },
+  );
+  await shutter(page).click();
+  await page.getByLabel('Amount in ₹').fill('500');
+  await page.getByRole('button', { name: 'Start the day' }).click();
+  await expect(page.getByText('Cash in the drawer')).toBeVisible();
+  await expect(page.getByText('₹500').first()).toBeVisible();
+  expect(isFirst).toBe(false);
+});
+
 test('staff can open the shop, and see no page of the owner', async ({
   page,
 }) => {
-  await logInAs(page, shopA.staff);
-  const shop = `/shop/${shopA.shop}`;
+  // A shop of its own: the test on the other screen size opens its shop at the same time.
+  const shopId = await newShop(await newPerson(), 'Asha Stores');
+  await logInAs(page, await newStaff(shopId));
+  const shop = `/shop/${shopId}`;
   for (const path of ['', '/close', '/more/cash', '/more/days']) {
     await page.goto(shop + path);
     await expect(page, path).toHaveURL(`${shop}/bill`);
@@ -133,7 +172,6 @@ test('staff can open the shop, and see no page of the owner', async ({
   await page.goto(`${shop}/more`);
   await expect(page.getByText('Day reports')).toHaveCount(0);
   await expect(page.getByText('Close shop')).toHaveCount(0);
-  // Yesterday was not counted. That is a question for the owner, so staff go on.
   await openDay(page, shop, '100');
   await expect(page).toHaveURL(`${shop}/bill`);
 });
@@ -141,7 +179,6 @@ test('staff can open the shop, and see no page of the owner', async ({
 test('the owner is asked about a day that was never closed', async ({
   page,
 }) => {
-  // Staff of the same shop can open the day in the test above, so this is another shop.
   const shop = await closedShop(page);
   await openDay(page, shop, '100');
   // Two days later.

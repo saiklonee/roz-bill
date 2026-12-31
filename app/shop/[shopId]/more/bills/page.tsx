@@ -12,10 +12,9 @@ export default async function Page({
   if (shopId === 'demo') notFound();
   const member = await requireMember(shopId);
   const before = z.iso.datetime().safeParse((await searchParams).before);
-  const bills = await listBills(
-    member,
-    before.success ? new Date(before.data) : undefined,
-  );
+  const bills = await listBills(member, {
+    before: before.success ? new Date(before.data) : undefined,
+  });
   return (
     <BillsPage
       bills={bills}

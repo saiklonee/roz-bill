@@ -9,12 +9,14 @@ import { useWords, WordsProvider } from '../lib/words';
 import { BillPage, PracticeBill } from './bill-page';
 import { BillsPage } from './bills-page';
 import { CashPage } from './cash-page';
+import { CustomerPage } from './customer-page';
 import { Front } from './front';
 import { MorePage } from './more-page';
 import { OpenShop } from './open-shop';
 import { Page } from './page';
 import { RealShop } from './real-shop';
 import { useShop } from './shop-frame';
+import { UdhaarPage } from './udhaar-page';
 
 /** The app without the server. Which shop and which page comes from the phone and the address. */
 export function OfflineApp() {
@@ -71,6 +73,16 @@ function OfflinePage({ page }: { page: string }) {
   if (page === '/more') return <MorePage />;
   if (page === '/more/bills') {
     return <BillsPage bills={[]} isNewest isOnlyPhone />;
+  }
+  if (page === '/udhaar') return <UdhaarPage owing={[]} />;
+  if (page.startsWith('/udhaar/')) {
+    return (
+      <CustomerPage
+        customerId={page.slice('/udhaar/'.length)}
+        changes={[]}
+        isOnlyPhone
+      />
+    );
   }
   if (page === '/more/cash' && isOwner) return <CashPage moves={[]} />;
   if (page === '/open' || (page === '' && state === 'notOpened')) {

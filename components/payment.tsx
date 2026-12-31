@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { IconName } from '../lib/icon-shapes';
 import type { Customer } from '../lib/phone/copy';
 import { useTill } from '../lib/phone/till';
+import { owesText } from '../lib/owes-text';
 import { cleanPhone, newShopSchema } from '../lib/new-shop';
 import { formatMoney as money, toPaise } from '../lib/rules/money';
 import { qrCode, upiAddress } from '../lib/upi-code';
@@ -375,9 +376,7 @@ function ChooseCustomer({
         <span>
           {chosen.name}
           <span className="block text-[13px] font-normal text-muted">
-            {chosen.owesPaise > 0
-              ? words.owes(money(chosen.owesPaise))
-              : words.owesNothing}
+            {owesText(words, chosen.owesPaise)}
           </span>
         </span>
         <Icon name="tick" />
@@ -401,9 +400,9 @@ function ChooseCustomer({
           className="raised touch flex min-h-12 items-center justify-between gap-3 rounded-xl px-4 font-semibold"
         >
           <span className="min-w-0 truncate">{customer.name}</span>
-          {customer.owesPaise > 0 && (
+          {customer.owesPaise !== 0 && (
             <span className="shrink-0 text-[13px] font-normal text-muted">
-              {words.owes(money(customer.owesPaise))}
+              {owesText(words, customer.owesPaise)}
             </span>
           )}
         </button>

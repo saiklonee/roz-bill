@@ -136,8 +136,45 @@ export const en = {
   paidAsUdhaar: (number: string) => `Bill ${number}, written as udhaar`,
   sendOnWhatsApp: 'Send on WhatsApp',
 
-  // Pages that are still empty
+  // Udhaar
   udhaarEmpty: 'Customers who pay later will be here.',
+  owedBy: (money: string, count: number) =>
+    `${money} from ${count === 1 ? '1 customer' : `${count} customers`}`,
+  nobodyOwes: 'Nobody owes you anything.',
+  searchCustomer: 'Find a customer',
+  noCustomer: 'No customer with that name.',
+  lastPaid: (day: string) => `Last paid on ${day}`,
+  inAdvance: (money: string) => `${money} in advance`,
+  stillOwes: 'Still owes',
+  paidAhead: 'Paid',
+  noPhone: 'No phone number yet',
+  receivePayment: 'Payment received',
+  sendReminder: 'Send reminder',
+  allChanges: 'All changes',
+  changesOnlyOnPhone:
+    'Without internet you only see the changes that wait on this phone.',
+  paidBackCash: 'Paid back in cash',
+  paidBackUpi: 'Paid back by UPI',
+  billNotLoaded: 'This bill needs internet. Try again later.',
+  allOfIt: (money: string) => `All of it, ${money}`,
+  howPaid: 'How?',
+  paymentSaved: (money: string) => `${money} received`,
+  paymentNotSaved:
+    'The payment is not saved. This phone may be full. Try again.',
+  moreThanOwed: (money: string) => `${money} more than the udhaar. Keep it?`,
+  moreThanOwedText: (name: string, money: string) =>
+    `${name} owes less than that. The ${money} stays in the book as an advance and is taken off the next udhaar.`,
+  keepAhead: (money: string) => `Yes, keep ${money} in advance`,
+  changeAmount: 'Change the amount',
+  phoneMissing: (name: string) =>
+    `Add the number of ${name} once. Then the reminder goes to the right chat.`,
+  phoneOf: (name: string) => `Phone number of ${name}`,
+  customerPhoneWrong: 'Write the 10 digits of the phone number.',
+  numberNotSaved: 'The number is not saved. Try again.',
+  reminderHelp: (phone: string) =>
+    `WhatsApp opens with this text for ${phone}. You can still change it, and nothing goes out before you send it.`,
+  openWhatsApp: 'Open WhatsApp',
+
   logOut: 'Log out',
 
   // Welcome and login
@@ -262,6 +299,8 @@ export const en = {
     paidCash: (money: string) => `Paid in cash: ${money}`,
     paidUpi: (money: string) => `Paid by UPI: ${money}`,
     udhaar: (money: string) => `Udhaar: ${money}`,
+    reminder: (name: string, money: string, shop: string) =>
+      `Namaste ${name}, your udhaar at ${shop} is ${money}. Please pay it when it suits you.`,
   },
 
   // Waiting bills

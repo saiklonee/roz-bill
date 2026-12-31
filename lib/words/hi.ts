@@ -129,6 +129,39 @@ export const hi: Words = {
   sendOnWhatsApp: 'WhatsApp पर भेजें',
 
   udhaarEmpty: 'बाद में पैसे देने वाले ग्राहक यहां दिखेंगे।',
+  owedBy: (money, count) =>
+    `${count === 1 ? '1 ग्राहक' : `${count} ग्राहकों`} से ${money} लेने हैं`,
+  nobodyOwes: 'किसी का उधार बाकी नहीं है।',
+  searchCustomer: 'ग्राहक खोजें',
+  noCustomer: 'इस नाम का कोई ग्राहक नहीं है।',
+  lastPaid: (day) => `पिछली बार ${day} को दिए`,
+  inAdvance: (money) => `${money} एडवांस`,
+  stillOwes: 'उधार बाकी',
+  paidAhead: 'पहले से दिए',
+  noPhone: 'फ़ोन नंबर अभी नहीं है',
+  receivePayment: 'पैसे मिले',
+  sendReminder: 'याद दिलाएं',
+  allChanges: 'पूरा हिसाब',
+  changesOnlyOnPhone: 'बिना इंटरनेट सिर्फ़ वही हिसाब दिखता है जो इस फ़ोन पर बाकी है।',
+  paidBackCash: 'नकद वापस दिए',
+  paidBackUpi: 'UPI से वापस दिए',
+  billNotLoaded: 'इस बिल के लिए इंटरनेट चाहिए। बाद में कोशिश करें।',
+  allOfIt: (money) => `पूरे ${money}`,
+  howPaid: 'कैसे दिए?',
+  paymentSaved: (money) => `${money} मिले`,
+  paymentNotSaved: 'यह पैसे सेव नहीं हुए। शायद फ़ोन भर गया है। फिर कोशिश करें।',
+  moreThanOwed: (money) => `उधार से ${money} ज़्यादा हैं। रख लें?`,
+  moreThanOwedText: (name, money) =>
+    `${name} का उधार इससे कम है। ${money} एडवांस में लिखे जाएंगे और अगले उधार में से कटेंगे।`,
+  keepAhead: (money) => `हां, ${money} एडवांस में रखें`,
+  changeAmount: 'रकम बदलें',
+  phoneMissing: (name) => `${name} का नंबर एक बार लिखें। फिर मैसेज सही चैट में जाएगा।`,
+  phoneOf: (name) => `${name} का फ़ोन नंबर`,
+  customerPhoneWrong: 'फ़ोन नंबर के 10 अंक लिखें।',
+  numberNotSaved: 'नंबर सेव नहीं हुआ। फिर कोशिश करें।',
+  reminderHelp: (phone) =>
+    `${phone} के लिए WhatsApp इस मैसेज के साथ खुलेगा। आप इसे बदल सकते हैं। आपके भेजने से पहले कुछ नहीं जाता।`,
+  openWhatsApp: 'WhatsApp खोलें',
   logOut: 'लॉग आउट करें',
 
   tagline: 'शटर उठाओ, दुकान चलाओ।',
@@ -241,6 +274,8 @@ export const hi: Words = {
     paidCash: (money) => `नकद मिले: ${money}`,
     paidUpi: (money) => `UPI से मिले: ${money}`,
     udhaar: (money) => `उधार: ${money}`,
+    reminder: (name, money, shop) =>
+      `नमस्ते ${name} जी, ${shop} में आपका ${money} उधार बाकी है। जब सुविधा हो, दे दीजिए।`,
   },
 
   waiting: (count) => `${count} भेजने बाकी`,

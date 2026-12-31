@@ -39,7 +39,7 @@ const pages = [
   { key: 'today', path: '', ownerOnly: true },
   { key: 'bill', path: '/bill', ownerOnly: false },
   { key: 'items', path: '/items', ownerOnly: true },
-  { key: 'udhaar', path: '/udhaar', ownerOnly: true },
+  { key: 'udhaar', path: '/udhaar', ownerOnly: false },
   { key: 'more', path: '/more', ownerOnly: false },
 ] as const;
 

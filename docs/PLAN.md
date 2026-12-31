@@ -118,7 +118,7 @@ The sum of `stock_movements`. It can go below zero, because a sale that happened
 ## How offline works
 1. The phone keeps a copy of items (without costs on a staff phone), customers and their balances.
 2. Everything a person does while selling is an **operation**, with an id made on the phone. It is saved on the phone first, and
-   the screen goes on at once. Kinds: `bill.create`, `bill.cancel`, `udhaar.receive`, `customer.create`,
+   the screen goes on at once. Kinds: `bill.create`, `bill.cancel`, `udhaar.receive`, `customer.create`, `customer.phone`,
    `item.quick_add`, `day.open`, `cash.move`.
 3. When there is internet, the phone sends its operations in order to `POST /api/sync`. Each is one transaction.
 4. The server writes the id in `operations`. An id it already has gets the same answer again, and nothing changes. The same id
@@ -174,7 +174,7 @@ All ids are UUIDs. All have `created_at`.
 | `bills` | `number`, `device_id`, `made_by`, `sold_at`, `shop_day`, `subtotal_paise`, `discount_paise`, `round_off_paise`, `total_paise`, `customer_id`, `cancelled_at`, `cancelled_by`. `unique (shop_id, number)` |
 | `bill_items` | `bill_id`, `item_id`, `name`, `unit`, `quantity`, `price_paise`, `amount_paise`: copies, so old bills never change |
 | `bill_item_costs` | `bill_item_id`, `cost_paise`. Owner only, like `item_costs` |
-| `payments` | `kind` (`bill`, `udhaar`, `refund`), `method` (`cash`, `upi`), `amount_paise`, `bill_id`, `customer_id`, `shop_day` |
+| `payments` | `kind` (`bill`, `udhaar`, `refund`), `method` (`cash`, `upi`), `amount_paise`, `bill_id`, `customer_id`, `shop_day`, `received_at` |
 | `udhaar_entries` | `customer_id`, `kind` (`given`, `paid`, `cancelled`), `amount_paise` with a sign, `bill_id`, `payment_id` |
 | `stock_movements` | `item_id`, `kind` (`start`, `sale`, `cancel`, `purchase`, `correction`), `quantity` with a sign, `bill_id`, `supplier_bill_id`, `note` |
 | `cash_movements` | `direction`, `amount_paise`, `reason`, `shop_day` |
