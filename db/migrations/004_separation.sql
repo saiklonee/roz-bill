@@ -36,8 +36,8 @@ alter table shops force row level security;
 create policy own_shop on shops
   using (id = app_shop_id()) with check (id = app_shop_id());
 
--- The policy for "items" is not here: with row-level security on and no policy, nobody can
--- read or write that table. See test/mine/items-policy.test.ts.
+-- The policy for "items" is in 006_items_policy.sql. Without one, row-level security lets nobody
+-- read or write that table.
 do $$
 declare
   shop_table text;

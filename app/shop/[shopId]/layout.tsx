@@ -12,10 +12,11 @@ export default async function Layout({
   if (shopId === 'demo') return <DemoShop>{children}</DemoShop>;
 
   const shop = await requireShop(shopId);
-  const shops = await myShops((await requirePerson()).id);
+  const { id: userId } = await requirePerson();
+  const shops = await myShops(userId);
   return (
     <WordsProvider language={shop.language}>
-      <RealShop shop={shop} shops={shops}>
+      <RealShop shop={shop} shops={shops} userId={userId}>
         {children}
       </RealShop>
     </WordsProvider>

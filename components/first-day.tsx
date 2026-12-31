@@ -1,17 +1,13 @@
 'use client';
 
-import {
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-  type ReactNode,
-} from 'react';
+import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { saveShop } from '../app/start/save-shop';
 import { cleanPhone, newShopSchema, shopKinds } from '../lib/new-shop';
 import type { NewShop } from '../lib/new-shop';
 import { useLanguage, useWords, WordsProvider } from '../lib/words';
 import { languageCookie, type Language } from '../lib/words/language';
 import { Busy } from './busy';
+import { Field } from './field';
 import { Front } from './front';
 import { LogOut } from './log-out';
 
@@ -46,10 +42,11 @@ export function FirstDay({ personId }: { personId: string }) {
     () => true,
     () => false,
   );
-  return onPhone ? <Questions draftKey={`new-shop:${personId}`} /> : null;
+  return onPhone ? <Questions personId={personId} /> : null;
 }
 
-function Questions({ draftKey }: { draftKey: string }) {
+function Questions({ personId }: { personId: string }) {
+  const draftKey = `new-shop:${personId}`;
   const startLanguage = useLanguage();
   const [draft, setDraft] = useState(() => readDraft(draftKey, startLanguage));
   const [ready, setReady] = useState(false);
@@ -64,8 +61,8 @@ function Questions({ draftKey }: { draftKey: string }) {
   }
 
   function done() {
-    // The bills of this phone will need its id. See "devices" in the database.
-    localStorage.setItem(`device:${draft.id}`, draft.deviceId);
+    // The bills of this phone will need its id. See lib/phone/sync.ts.
+    localStorage.setItem(`device:${draft.id}:${personId}`, draft.deviceId);
     localStorage.removeItem(draftKey);
     setReady(true);
   }
@@ -137,6 +134,7 @@ function Question({
       title: words.nameTitle,
       body: (
         <Field
+          autoFocus
           label={words.shopName}
           value={draft.name}
           onChange={(name) => change({ name })}
@@ -163,6 +161,7 @@ function Question({
       title: words.phoneTitle,
       body: (
         <Field
+          autoFocus
           label={words.phoneNumber}
           help={words.phoneHelp}
           value={draft.phone}
@@ -177,6 +176,7 @@ function Question({
       title: words.upiTitle,
       body: (
         <Field
+          autoFocus
           label={words.upiId}
           help={words.upiHelp}
           value={draft.upiId}
@@ -273,41 +273,6 @@ function Answers<Value extends string>({
   );
 }
 
-function Field({
-  label,
-  help,
-  problem,
-  onChange,
-  ...input
-}: {
-  label: string;
-  help?: string;
-  problem: string;
-  onChange: (value: string) => void;
-} & Omit<React.ComponentProps<'input'>, 'onChange'>): ReactNode {
-  return (
-    <>
-      <label className="block">
-        <span className="font-[550]">{label}</span>
-        <input
-          {...input}
-          autoFocus
-          onChange={(event) => onChange(event.target.value)}
-          aria-invalid={!!problem}
-          aria-describedby="help problem"
-          className="field touch mt-2 h-12 w-full rounded-xl px-3.5 text-base"
-        />
-      </label>
-      <p id="help" className="mt-2 text-muted empty:hidden">
-        {help}
-      </p>
-      <p id="problem" role="alert" className="mt-2 font-semibold empty:hidden">
-        {problem}
-      </p>
-    </>
-  );
-}
-
 function Ready({ shopId }: { shopId: string }) {
   const words = useWords();
   return (
@@ -318,12 +283,26 @@ function Ready({ shopId }: { shopId: string }) {
         <li>{words.readyAndroid}</li>
       </ul>
       {/* Not a Link: the page loads again in the chosen language. */}
-      <a
-        href={`/shop/${shopId}`}
-        className="go touch mt-6 block rounded-xl p-3 font-semibold"
-      >
-        {words.openMyShop}
-      </a>
+      <div className="mt-6 grid gap-3 text-center font-semibold">
+        <a
+          href={`/shop/${shopId}/items/common`}
+          className="go touch block rounded-xl p-3"
+        >
+          {words.addFirstItems}
+        </a>
+        <a
+          href={`/shop/${shopId}/bill?practice=1`}
+          className="raised touch block rounded-xl p-3"
+        >
+          {words.tryPractice}
+        </a>
+        <a
+          href={`/shop/${shopId}`}
+          className="quiet touch block rounded-xl p-3"
+        >
+          {words.openMyShop}
+        </a>
+      </div>
     </Front>
   );
 }

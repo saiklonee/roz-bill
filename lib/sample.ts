@@ -1,23 +1,28 @@
+import type { OwnerItem } from './item.ts';
 import type { ItemPicture } from './item-art.ts';
+import type { Customer, PhoneItem } from './phone/copy.ts';
 
-// Sample data in the shape of the real data. Stage 7 deletes this file.
+// Sample data in the shape of the real data, for the demo shop, the practice bill and Today.
+// Stage 7 gives Today its real numbers.
 // The names of items and people are data, so they are not in the word files.
-
-export interface Item {
-  id: string;
-  name: string;
-  unit: 'piece' | 'kg' | 'litre';
-  /** For one piece, one kg or one litre. */
-  pricePaise: number;
-  picture: ItemPicture;
-}
 
 const item = (
   id: ItemPicture,
   name: string,
   pricePaise: number,
-  unit: Item['unit'] = 'piece',
-): Item => ({ id, name, unit, pricePaise, picture: id });
+  unit: PhoneItem['unit'] = 'piece',
+): PhoneItem => ({
+  id,
+  name,
+  unit,
+  pricePaise,
+  picture: id,
+  colour: 'own',
+  barcode: null,
+  photoId: null,
+  sold: 0,
+  isOut: false,
+});
 
 export const sampleItems = [
   item('milk', 'Milk 500 ml', 3000),
@@ -32,6 +37,23 @@ export const sampleItems = [
   item('soap', 'Bath soap', 3800),
   item('chips', 'Potato chips', 2000),
   item('powder', 'Washing powder', 11000),
+];
+
+const customer = (
+  name: string,
+  phone: string,
+  owesPaise: number,
+): Customer => ({
+  id: name,
+  name,
+  phone,
+  owesPaise,
+});
+
+export const sampleCustomers = [
+  customer('Suresh', '9000000011', 125000),
+  customer('Lata', '9000000012', 98000),
+  customer('Imran', '9000000013', 76000),
 ];
 
 export type PaidWith = 'cash' | 'upi' | 'udhaar';
@@ -101,15 +123,21 @@ export const sampleShop = {
   openedAt: '2026-12-31T07:12:00+05:30',
   itemCount: 214,
   person: 'Ramesh Patil',
+  settings: {
+    name: 'Ramesh Kirana',
+    phone: '9000000001',
+    // Not a real address, so nobody can pay to it by mistake.
+    upiId: 'demo@example',
+    staffDiscountPercent: 0,
+  },
 };
 
-// Only good enough for the prices above, which never give half a paisa. The real rules,
-// lineAmount and formatMoney (stage 4) and billTotals (stage 5), go in lib/rules with tests.
-
-export const sampleMoney = (paise: number) =>
-  `₹${(paise / 100).toLocaleString('en-IN')}`;
-
-export const sampleAmount = (item: Item, quantity: number) =>
-  item.unit === 'piece'
-    ? item.pricePaise * quantity
-    : (item.pricePaise * quantity) / 1000;
+/** The same items as the owner of the demo shop sees them. */
+export const sampleOwnerItems: OwnerItem[] = sampleItems.map((one, index) => ({
+  ...one,
+  costPaise: Math.round(one.pricePaise * 0.85),
+  countsStock: true,
+  lowAt: one.unit === 'piece' ? 10 : 5000,
+  left: (one.unit === 'piece' ? 1 : 1000) * (4 + ((index * 7) % 40)),
+  addedByStaff: false,
+}));

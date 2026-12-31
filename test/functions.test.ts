@@ -40,6 +40,8 @@ test('a new shop has an owner and a first phone, also when it is sent twice', as
       role: 'owner',
       personName: 'Asha',
       language: 'hi',
+      photoId: null,
+      personPhotoId: null,
     },
   ]);
   const { rows } = await owner.query(

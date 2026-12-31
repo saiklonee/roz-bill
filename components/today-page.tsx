@@ -2,17 +2,13 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import {
-  sampleMoney as money,
-  sampleToday as today,
-  type PaidWith,
-} from '../lib/sample';
+import { formatMoney as money } from '../lib/rules/money';
+import { sampleToday as today, type PaidWith } from '../lib/sample';
 import { showDay, showTime } from '../lib/show-time';
 import { useLanguage, useWords } from '../lib/words';
 import { Icon } from './icon';
 import { ItemTile } from './item-tile';
-import { panelClass, ShopSwitcher, useShop } from './shop-frame';
-import { ThemeButton } from './theme-button';
+import { panelClass, ShopSwitcher, useShop, WaitingNote } from './shop-frame';
 
 export function TodayPage() {
   const words = useWords();
@@ -24,10 +20,13 @@ export function TodayPage() {
     <main className={panelClass}>
       <header className="flex items-center gap-2.5 px-4 pt-4 pb-2 lg:hidden">
         <ShopSwitcher plain />
-        <ThemeButton />
+        <WaitingNote />
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-2 pb-4 lg:gap-[26px] lg:px-6 lg:pt-[26px] lg:pb-6">
+        <p className="outlined rounded-xl px-3.5 py-2.5 text-muted">
+          {words.sampleData}
+        </p>
         <header className="flex items-center gap-4 px-0.5 lg:px-0">
           <div className="flex-1">
             <h1 className="big hidden text-[28px] leading-[1.15] lg:block">
@@ -61,9 +60,6 @@ export function TodayPage() {
             <RunningLow />
           </div>
         </div>
-        <p className="mt-auto pt-2 text-[13px] text-muted">
-          {words.sampleData}
-        </p>
       </div>
 
       <div className="px-4 py-2.5 lg:hidden">

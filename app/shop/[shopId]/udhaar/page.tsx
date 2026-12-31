@@ -1,5 +1,5 @@
-import { EmptyPage } from '../../../../components/empty-page';
+import { UdhaarPage } from '../../../../components/udhaar-page';
 
 export default function Page() {
-  return <EmptyPage page="udhaar" text="udhaarEmpty" />;
+  return <UdhaarPage />;
 }

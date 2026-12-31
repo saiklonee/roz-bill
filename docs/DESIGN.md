@@ -87,7 +87,7 @@ Defined once as CSS variables. Use only the names.
 - Respect the safe area of phones without a home button.
 
 **Computer**
-- Sidebar with the logo, the shop, the five pages as a list with words, Close shop, the theme and the person. Next to it the panel.
+- Sidebar with the logo, the shop, the five pages as a list with words, Close shop, the theme (light, dark, same as the phone) and the person. Next to it the panel.
 - On the Bill page, the current bill stays open at the right (372px), like the lot panel in TrackYourLot.
 
 **Both:** the shop name, a small "Open" or "Closed", and "3 waiting" only when something is waiting.
@@ -138,7 +138,8 @@ the difference, best sellers. "₹50 short" is orange. "₹20 extra" is not.
 
 Simple drawings in SVG on a light tile in both themes (`linear-gradient(#f0f3f2, #cdd5d2)` with a thin dark edge).
 One drawing for each kind: sack, packet, biscuits, snacks, bottle, milk, soap, shampoo, tea, oil, eggs, bread, vegetable,
-sweets, stationery, medicine box, box. The owner picks a kind, and one of eight colours. No brand logos or product photos.
+sweets, stationery, medicine box, box. The owner picks a kind, and one of eight colours, or uses their own photo of the item. The app itself has no brand
+logos or product photos.
 
 ## Movement
 

@@ -24,8 +24,6 @@ const noShop = {
   verifications: 'the login',
   schema_migrations: 'which migrations have run. The app can not even read it',
 };
-/** The policy that the owner of this project writes. Then this list becomes empty. */
-const noPolicyYet = ['items'];
 
 await owner.connect();
 const { rows: tables } = await owner.query<{
@@ -69,6 +67,11 @@ beforeAll(async () => {
       'id, device_id, kind, content_hash, result',
       [crypto.randomUUID(), shopB.device, 'x', 'x', '{}'],
     ],
+    [
+      'pictures',
+      'id, bytes, type',
+      [crypto.randomUUID(), Buffer.from('x'), 'image/png'],
+    ],
   ] as const) {
     const places = values.map((_, i) => `$${i + 2}`).join(', ');
     await owner.query(
@@ -84,8 +87,7 @@ test.each(tables.filter((table) => !(table.name in noShop)))(
   (table) => {
     expect(table.on && table.forced).toBe(true);
     if (table.name !== 'shops') expect(table.has_shop).toBe(true);
-    // Fails as soon as "items" has its policy: then take it off the list above.
-    expect(table.policies).toBe(noPolicyYet.includes(table.name) ? 0 : 1);
+    expect(table.policies).toBe(1);
   },
 );
 

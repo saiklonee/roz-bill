@@ -183,6 +183,7 @@ All ids are UUIDs. All have `created_at`.
 | `supplier_bills` | `supplier`, `bill_number`, `status`, `ai_result`, `confirmed_result`, `confirmed_by` |
 | `ai_uses` | `shop_id`, `day`, `photos`. For the daily limit |
 | `operations` | `id` (from the phone), `device_id`, `kind`, `content_hash`, `result` |
+| `pictures` | `bytes` (small, made on the phone), `type`. `photo_id` on `shops`, `shop_members` and `items` points to it |
 
 Let the database guard the rules too: `check` for amounts and quantities, the unique keys above, and no `update` or `delete` right for the app
 on `stock_movements`, `udhaar_entries`, `payments`, `cash_movements`, `day_closes`, `bill_items` and `operations`.

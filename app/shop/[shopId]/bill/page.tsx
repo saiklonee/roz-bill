@@ -1,5 +1,7 @@
-import { BillPage } from '../../../../components/bill-page';
+import { BillPage, PracticeBill } from '../../../../components/bill-page';
 
-export default function Page() {
-  return <BillPage />;
+export default async function Page({
+  searchParams,
+}: PageProps<'/shop/[shopId]/bill'>) {
+  return (await searchParams).practice ? <PracticeBill /> : <BillPage />;
 }

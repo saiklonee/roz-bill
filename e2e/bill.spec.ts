@@ -9,7 +9,7 @@ test('three items, the payment, and "Bill done"', async ({
   await page.getByRole('button', { name: /^Glucose biscuits/ }).click();
   await page.getByRole('button', { name: /^Glucose biscuits/ }).click();
   await page.getByRole('button', { name: /^Sugar/ }).click();
-  await page.getByRole('button', { name: /^Sugar/ }).click();
+  await page.getByRole('button', { name: /^500 g/ }).click();
   if (isMobile) await page.getByRole('button', { name: '3 items ₹74' }).click();
 
   const bill = page.getByRole('region', { name: 'This bill' });
@@ -17,8 +17,10 @@ test('three items, the payment, and "Bill done"', async ({
   await bill.getByRole('button', { name: 'Less Glucose biscuits' }).click();
   await expect(bill.getByText('₹64')).toBeVisible();
   await bill.getByRole('button', { name: 'Take payment' }).click();
-  await expect(bill.getByText('For a ₹100 note, give back ₹36')).toBeVisible();
-  await bill.getByRole('button', { name: 'Cash' }).click();
+  await bill.getByRole('button', { name: /^Cash/ }).click();
+  await bill.getByRole('button', { name: '₹100' }).click();
+  await expect(bill.getByText('Give back ₹36')).toBeVisible();
+  await bill.getByRole('button', { name: 'Cash received' }).click();
   await expect(bill.getByText('Bill A-149, paid in cash')).toBeVisible();
   await bill.getByRole('button', { name: 'New bill' }).click();
   await expect(page.getByText('₹64')).toHaveCount(0);
@@ -35,17 +37,33 @@ test('search finds an item, and says when there is none', async ({ page }) => {
 
 test('the browser remembers light and dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/shop/demo');
+  await page.goto('/shop/demo/more');
   const html = page.locator('html');
+  const choice = page.getByRole('main').getByRole('group', { name: 'Theme' });
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('button', { name: 'Theme: Dark' }).click();
+  await choice.getByRole('button', { name: 'Light' }).click();
   await expect(html).toHaveAttribute('data-theme', 'light');
   await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  // "Same as the phone" follows the phone again, also while the page is open.
+  await choice.getByRole('button', { name: 'Same as the phone' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
   await expect(html).toHaveAttribute('data-theme', 'light');
 });
 
 test('nothing is wider than the screen', async ({ page }) => {
-  for (const path of ['', '/bill', '/items', '/udhaar', '/more']) {
+  for (const path of [
+    '',
+    '/bill',
+    '/bill?practice=1',
+    '/items',
+    '/items/new',
+    '/items/common',
+    '/items/milk',
+    '/udhaar',
+    '/more',
+  ]) {
     await page.goto(`/shop/demo${path}`);
     const extra = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,

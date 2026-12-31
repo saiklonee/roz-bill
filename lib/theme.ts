@@ -2,28 +2,55 @@
 
 import { useSyncExternalStore } from 'react';
 
-export type Theme = 'light' | 'dark';
+export const themeChoices = ['light', 'dark', 'system'] as const;
+export type ThemeChoice = (typeof themeChoices)[number];
 
 const listeners = new Set<() => void>();
+const isLight = '(prefers-color-scheme: light)';
+
+let choice: ThemeChoice | undefined;
+
+function read(): ThemeChoice {
+  if (!choice) {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem('theme');
+    } catch {
+      // Private windows can refuse this. Then the page follows the phone.
+    }
+    choice = saved === 'light' || saved === 'dark' ? saved : 'system';
+  }
+  return choice;
+}
+
+function show() {
+  const now = read();
+  document.documentElement.dataset.theme =
+    now !== 'system' ? now : matchMedia(isLight).matches ? 'light' : 'dark';
+}
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
+  // The phone can go dark in the evening while the app is open.
+  const phone = matchMedia(isLight);
+  phone.addEventListener('change', show);
   return () => {
     listeners.delete(listener);
+    phone.removeEventListener('change', show);
   };
 }
 
-const read = () => document.documentElement.dataset.theme as Theme;
+export const useThemeChoice = () =>
+  useSyncExternalStore<ThemeChoice>(subscribe, read, () => 'system');
 
-export const useTheme = () =>
-  useSyncExternalStore<Theme>(subscribe, read, () => 'dark');
-
-export function setTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
+export function setTheme(next: ThemeChoice) {
+  choice = next;
   try {
-    localStorage.setItem('theme', theme);
+    if (next === 'system') localStorage.removeItem('theme');
+    else localStorage.setItem('theme', next);
   } catch {
-    // Private windows can refuse this. The choice then lasts until a reload.
+    // The choice then lasts until a reload.
   }
+  show();
   listeners.forEach((listener) => listener());
 }

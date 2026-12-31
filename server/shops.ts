@@ -9,13 +9,16 @@ export interface MyShop {
   role: Member['role'];
   personName: string;
   language: Language;
+  photoId: string | null;
+  personPhotoId: string | null;
 }
 
 /** The shops of one person, the oldest first. */
 export const myShops = (userId: string) =>
   asPerson(userId, async (client) => {
     const { rows } = await client.query<MyShop>(
-      `select shop_id as id, shop_name as name, kind, role, name as "personName", language
+      `select shop_id as id, shop_name as name, kind, role, name as "personName", language,
+         shop_photo_id as "photoId", person_photo_id as "personPhotoId"
        from my_shops()`,
     );
     return rows;

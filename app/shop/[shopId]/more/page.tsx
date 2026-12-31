@@ -1,17 +1,5 @@
-import { EmptyPage } from '../../../../components/empty-page';
-import { LogOut } from '../../../../components/log-out';
+import { MorePage } from '../../../../components/more-page';
 
-export default async function Page({
-  params,
-}: PageProps<'/shop/[shopId]/more'>) {
-  const { shopId } = await params;
-  return (
-    <EmptyPage page="more" text="moreEmpty">
-      {shopId !== 'demo' && (
-        <div className="mt-6">
-          <LogOut className="raised" />
-        </div>
-      )}
-    </EmptyPage>
-  );
+export default function Page() {
+  return <MorePage />;
 }

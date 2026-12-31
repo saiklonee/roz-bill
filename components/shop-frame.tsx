@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useState, type ReactNode } from 'react';
+import { useTill } from '../lib/phone/till';
 import { useWords } from '../lib/words';
+import { Avatar } from './avatar';
 import { Icon } from './icon';
 import { Logo } from './logo';
 import { Modal } from './modal';
-import { ThemeButton } from './theme-button';
+import { ThemeSwitch } from './theme-switch';
 import { toast } from './toast';
 
 export interface ShopView {
@@ -15,7 +17,9 @@ export interface ShopView {
   name: string;
   /** The small text under the name, such as "Open since 7:12 am". */
   note: string;
-  person: { name: string; role: 'owner' | 'staff' };
+  /** The address of the logo or photo. */
+  photo?: string;
+  person: { name: string; role: 'owner' | 'staff'; photo?: string };
   /** Small numbers next to the pages, where they are known. */
   counts?: { items: number; udhaar: number };
   /** All shops of this person, to switch between them. */
@@ -32,11 +36,11 @@ export function useShop() {
 }
 
 const pages = [
-  { key: 'today', path: '' },
-  { key: 'bill', path: '/bill' },
-  { key: 'items', path: '/items' },
-  { key: 'udhaar', path: '/udhaar' },
-  { key: 'more', path: '/more' },
+  { key: 'today', path: '', ownerOnly: true },
+  { key: 'bill', path: '/bill', ownerOnly: false },
+  { key: 'items', path: '/items', ownerOnly: true },
+  { key: 'udhaar', path: '/udhaar', ownerOnly: true },
+  { key: 'more', path: '/more', ownerOnly: false },
 ] as const;
 
 /** The sidebar on a computer, the five tabs on a phone, and the page. */
@@ -61,14 +65,20 @@ export function ShopFrame({
 /** The page that is open now, and the address of the others. */
 function usePages() {
   const words = useWords();
-  const base = `/shop/${useShop().id}`;
+  const { id, person } = useShop();
+  const base = `/shop/${id}`;
   const path = usePathname();
-  return pages.map((page) => ({
-    key: page.key,
-    href: base + page.path,
-    name: words.pages[page.key],
-    current: path === base + page.path ? ('page' as const) : undefined,
-  }));
+  // The tab of a page below it, such as one item, is also marked.
+  const isOpen = (page: string) =>
+    path === base + page || (page !== '' && path.startsWith(`${base}${page}/`));
+  return pages
+    .filter((page) => person.role === 'owner' || !page.ownerOnly)
+    .map((page) => ({
+      key: page.key,
+      href: base + page.path,
+      name: words.pages[page.key],
+      current: isOpen(page.path) ? ('page' as const) : undefined,
+    }));
 }
 
 function Tabs() {
@@ -130,6 +140,7 @@ function Sidebar() {
         ))}
       </div>
       <div className="mt-auto flex flex-col gap-2.5">
+        <WaitingNote className="self-start pl-3 small:sr-only" />
         <button
           type="button"
           onClick={() => toast(words.notReady)}
@@ -139,19 +150,16 @@ function Sidebar() {
           <Icon name="closeShop" />
           <span className="small:sr-only">{words.closeShop}</span>
         </button>
-        <div className="flex items-center justify-between pr-0.5 pl-3 text-muted small:justify-center small:p-0">
-          <span className="small:hidden">{words.theme}</span>
-          <span className="text-ink">
-            <ThemeButton />
-          </span>
+        {/* The narrow sidebar has no room for three. There it is on the page "More". */}
+        <div className="flex items-center justify-between pl-3 text-muted small:hidden">
+          <span>{words.theme}</span>
+          <ThemeSwitch />
         </div>
         <div
           title={person.name}
           className="raised flex items-center gap-2.5 rounded-[14px] p-2 small:justify-center small:p-1"
         >
-          <span className="grid size-[38px] shrink-0 place-items-center rounded-full bg-[#2f6fc4] font-semibold text-white">
-            {firstLetters(person.name)}
-          </span>
+          <Avatar of="person" name={person.name} photo={person.photo} />
           <span className="min-w-0 leading-[1.3] small:sr-only">
             <span className="block truncate font-semibold">{person.name}</span>
             <span className="block text-[13px] text-muted">
@@ -164,13 +172,21 @@ function Sidebar() {
   );
 }
 
-/** "Ramesh Patil" becomes "RP". Array.from, because a Hindi letter or an emoji can be longer than one. */
-const firstLetters = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => Array.from(part)[0])
-    .join('');
+/** How many bills are only on this phone. Nothing when all are sent. */
+export function WaitingNote({ className = '' }: { className?: string }) {
+  const words = useWords();
+  const { waiting } = useTill();
+  if (waiting.length === 0) return null;
+  return (
+    <span
+      role="status"
+      className={`flex items-center gap-1.5 text-[13px] text-muted ${className}`}
+    >
+      <Icon name="waiting" size={16} />
+      {words.waiting(waiting.length)}
+    </span>
+  );
+}
 
 /** The name of the shop. With more than one shop, a tap opens the list. */
 export function ShopSwitcher({ plain = false }: { plain?: boolean }) {
@@ -180,9 +196,7 @@ export function ShopSwitcher({ plain = false }: { plain?: boolean }) {
 
   const name = (
     <>
-      <span className="grid size-[38px] shrink-0 place-items-center rounded-[10px] bg-[#1f6b4f] text-[17px] font-[640] text-white">
-        {Array.from(shop.name)[0]}
-      </span>
+      <Avatar of="shop" name={shop.name} photo={shop.photo} />
       <span className="min-w-0 flex-1 leading-[1.3] small:sr-only">
         <span className="block truncate font-semibold">{shop.name}</span>
         <span className="block truncate text-[13px] text-muted">

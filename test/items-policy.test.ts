@@ -1,18 +1,8 @@
 import pg from 'pg';
 import { expect, test } from 'vitest';
-import { shopA, shopB } from '../../db/seed.ts';
-import { asPerson, inShop, type Member } from '../../server/db.ts';
-import { ownerUrl } from '../make-database.ts';
-
-// I WRITE THIS: the policy for the table "items".
-//
-// 1. Make the file db/migrations/006_items_policy.sql with one "create policy ... on items".
-//    - "using" is a question about a row that is already there: may this shop see it?
-//    - "with check" is a question about a row that is about to be written: may this shop write it?
-//    - app_shop_id() in 004_separation.sql gives the shop of this transaction.
-// 2. Run "npm run test:mine" until everything here passes.
-// 3. Take 'items' out of noPolicyYet in test/separation.test.ts, and move this file to test/.
-// 4. Run "npm run db:migrate" for your own database.
+import { shopA, shopB } from '../db/seed.ts';
+import { asPerson, inShop, type Member } from '../server/db.ts';
+import { ownerUrl } from './make-database.ts';
 
 const ownerA: Member = {
   userId: shopA.owner,

@@ -73,6 +73,78 @@ export const itemArt = {
     { d: 'M11 9H37V41H11Z', f: '#2f6fc4' },
     { d: 'M11 26L37 17V31L11 40Z', f: '#ffffff' },
   ],
+  shampoo: [
+    {
+      d: 'M17 17H31C34 19 35 22 35 25V42H13V25C13 22 14 19 17 17Z',
+      f: '#7a5cc7',
+    },
+    { d: 'M20 10H28V17H20Z', f: '#ffffff' },
+    { d: 'M15 6H28V10H20Z', f: '#ffffff' },
+    { d: 'M17 26H31V36H17Z', f: '#efe9ff' },
+  ],
+  bottle: [
+    {
+      d: 'M20 11H28V16C32 18 33 21 33 24V42H15V24C15 21 16 18 20 16Z',
+      f: '#8a3b1c',
+    },
+    { d: 'M19 6H29V11H19Z', f: '#d4452f' },
+    { d: 'M15 26H33V35H15Z', f: '#fff8e0' },
+  ],
+  vegetable: [
+    {
+      d: 'M24 15C36 11 42 20 39 30C37 38 30 42 24 40C18 42 11 38 9 30C6 20 12 11 24 15Z',
+      f: '#dd4b39',
+    },
+    { d: 'M24 15L16 11L22 11L24 6L27 11L33 11Z', f: '#3d8b4f' },
+  ],
+  sweets: [
+    { d: 'M15 17L5 11V37L15 31Z', f: '#f6a5c0' },
+    { d: 'M33 17L43 11V37L33 31Z', f: '#f6a5c0' },
+    { d: 'M24 13A11 11 0 1 0 24.01 13Z', f: '#dc5f8e' },
+    { d: 'M18 21C22 18 27 18 30 21', f: 'none' },
+  ],
+  stationery: [
+    { d: 'M11 8H33V41H11Z', f: '#2f6fc4' },
+    { d: 'M15 13H29V21H15Z', f: '#ffffff' },
+    { d: 'M37 10H42V34L39.5 40L37 34Z', f: '#f0b429' },
+  ],
+  medicine: [
+    { d: 'M8 14H40V38H8Z', f: '#ffffff' },
+    { d: 'M8 14H40V19H8Z', f: '#2f8f83' },
+    { d: 'M22 22H26V26H30V30H26V34H22V30H18V26H22Z', f: '#d4452f' },
+  ],
+  box: [
+    { d: 'M8 18L24 25V43L8 36Z', f: '#c99a63' },
+    { d: 'M40 18L24 25V43L40 36Z', f: '#ad7f4b' },
+    { d: 'M8 18L24 11L40 18L24 25Z', f: '#e2bd8c' },
+  ],
 } satisfies Record<string, { d: string; f: string }[]>;
 
 export type ItemPicture = keyof typeof itemArt;
+export const itemPictures = Object.keys(itemArt) as ItemPicture[];
+
+/** The shape that takes the colour the owner picks. Where it is not the first one, it is here. */
+export const colouredShape: Partial<Record<ItemPicture, number>> = {
+  milk: 1,
+  sugar: 1,
+  dal: 1,
+  egg: 3,
+  oil: 1,
+  sweets: 2,
+  medicine: 1,
+};
+
+/** "own" leaves the drawing as it is. */
+export const itemColours = {
+  own: undefined,
+  blue: '#2f6fc4',
+  green: '#2f7d55',
+  red: '#d4452f',
+  yellow: '#f0b429',
+  pink: '#dc5f8e',
+  violet: '#7a5cc7',
+  brown: '#a8743f',
+  grey: '#8d9a96',
+} as const;
+export type ItemColour = keyof typeof itemColours;
+export const itemColourNames = Object.keys(itemColours) as ItemColour[];
