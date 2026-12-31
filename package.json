@@ -1,0 +1,48 @@
+{
+  "name": "roz-bill",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "next typegen && tsc",
+    "test": "vitest run",
+    "test:mine": "vitest run --config vitest.mine.config.ts",
+    "test:e2e": "playwright test",
+    "db:start": "docker compose up -d --wait",
+    "db:migrate": "node --env-file-if-exists=.env db/run.ts migrate",
+    "db:seed": "node --env-file-if-exists=.env db/run.ts seed",
+    "db:reset": "node --env-file-if-exists=.env db/run.ts reset",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e"
+  },
+  "dependencies": {
+    "better-auth": "1.7.32",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "5.1.2"
+  }
+}

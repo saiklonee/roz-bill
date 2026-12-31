@@ -1,0 +1,272 @@
+@import 'tailwindcss';
+
+/* The colours of docs/DESIGN.md: light first, then dark.
+   The script in app/layout.tsx sets data-theme before the first paint. */
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#e9ebea, #0f1111);
+  --panel: light-dark(#fafbfa, #171919);
+  --float: light-dark(#ffffff, #1d2020);
+  --well: light-dark(#ffffff, #111313);
+  --col: light-dark(rgb(16 28 25 / 0.045), rgb(255 255 255 / 0.045));
+  --line: light-dark(rgb(16 28 25 / 0.11), rgb(255 255 255 / 0.085));
+  --ink: light-dark(#151a19, #f1f4f3);
+  --scrollbar: light-dark(rgb(16 28 25 / 0.28), rgb(255 255 255 / 0.2));
+  --muted: light-dark(#56615e, #a0aaa7);
+  --accent: light-dark(#0b55c4, #8bb8ff);
+  --short: light-dark(#8f4700, #f7ab4a);
+  --short-bg: light-dark(#ffeccf, rgb(247 171 74 / 0.13));
+  --field-line: light-dark(#7d8986, #64706d);
+  /* The bar on Today: cash, UPI, udhaar. */
+  --cash: light-dark(#0b55c4, #8bb8ff);
+  --upi: light-dark(#7fb0ff, #3d7be0);
+  --owed: light-dark(#a9b3b0, #5b6663);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Between a phone and a wide screen the sidebar shows only its icons. */
+@custom-variant small {
+  @media (64rem <= width < 80rem) {
+    @slot;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-mona-sans), var(--font-anek), system-ui, sans-serif;
+  --font-board: var(--font-yatra), serif;
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-float: var(--float);
+  --color-well: var(--well);
+  --color-col: var(--col);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-short: var(--short);
+  --color-short-bg: var(--short-bg);
+  --color-cash: var(--cash);
+  --color-upi: var(--upi);
+  --color-owed: var(--owed);
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (width >= 64rem) {
+    body {
+      font-size: 14px;
+    }
+  }
+
+  button {
+    cursor: pointer;
+    text-align: left;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Titles and large numbers: a little wide, as in the design. */
+  .big {
+    font-stretch: 112%;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+  }
+
+  .quiet:hover {
+    background: var(--col);
+  }
+
+  /* The main button. One per screen. */
+  .go {
+    background: linear-gradient(#1f6fe5, #0e61db);
+    color: #ffffff;
+    text-align: center;
+    box-shadow:
+      0 0 0 1px #0a47a3,
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 1px 3px rgb(6 24 47 / 0.45);
+  }
+
+  .go:hover {
+    background: linear-gradient(#0e61db, #0b4fb8);
+  }
+
+  .go:disabled {
+    cursor: default;
+    filter: saturate(0.4) brightness(0.8);
+  }
+
+  /* Light in both themes, like a product photo. */
+  .item-tile {
+    background: linear-gradient(#f0f3f2, #cdd5d2);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.12),
+      0 1px 2px rgb(0 0 0 / 0.25);
+  }
+
+  .floating {
+    background: var(--float);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 24px 60px -12px light-dark(rgb(16 28 25 / 0.3), rgb(0 0 0 / 0.8));
+  }
+
+  .field {
+    background: var(--well);
+    box-shadow: inset 0 0 0 1px var(--field-line);
+  }
+
+  /* The bill on a phone. */
+  .sheet {
+    background: var(--panel);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 -20px 50px rgb(0 0 0 / 0.35);
+    animation: rise 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  /* The number on an item ticks up when the item is added. */
+  .tick {
+    animation: tick 0.16s ease-out;
+  }
+
+  .window {
+    animation: appear 0.16s;
+  }
+
+  .toast {
+    animation: rise 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .skeleton {
+    background: var(--line);
+    animation: breathe 1.4s ease-in-out infinite alternate;
+  }
+
+  /* A thin scrollbar without arrows, inside the round corners. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    margin: 14px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9px;
+    background: var(--scrollbar) content-box;
+  }
+
+  /* Firefox does not know the rules above. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar) transparent;
+    }
+  }
+
+  /* A real shop shutter: grey metal in both themes. Only on welcome, open and close. */
+  .shutter {
+    background:
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.22),
+        transparent 6% 94%,
+        rgb(0 0 0 / 0.22)
+      ),
+      repeating-linear-gradient(
+        #c3c9c8 0 3px,
+        #a4abaa 8px,
+        #868e8d 20px,
+        #5f6766 22px 24px
+      );
+  }
+
+  .shop-board {
+    background: #0e61db;
+    color: #fff4d6;
+    font-family: var(--font-board);
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes tick {
+    from {
+      transform: translateY(40%);
+      opacity: 0.4;
+    }
+  }
+
+  @keyframes breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet,
+    .tick,
+    .window,
+    .toast,
+    .skeleton {
+      animation: none;
+    }
+  }
+
+  /* Fingers need more room than a mouse. */
+  @media (pointer: coarse) {
+    .touch {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+}
+
+/* Utilities, so that they also work with a size in front: lg:raised. */
+@utility raised {
+  background: linear-gradient(
+    light-dark(#ffffff, #303535),
+    light-dark(#f3f5f4, #262a2a)
+  );
+  box-shadow:
+    0 0 0 1px light-dark(rgb(16 28 25 / 0.12), rgb(0 0 0 / 0.6)),
+    inset 0 1px 0 light-dark(#ffffff, rgb(255 255 255 / 0.12)),
+    0 1px 2px light-dark(rgb(16 28 25 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+@utility outlined {
+  box-shadow: inset 0 0 0 1px var(--line);
+}

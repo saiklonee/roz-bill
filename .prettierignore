@@ -1,0 +1,8 @@
+.next
+package-lock.json
+playwright-report
+test-results
+next-env.d.ts
+# Written by hand, and the design is not to be changed
+docs
+CLAUDE.md
