@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { saveItemAction } from '../app/shop/[shopId]/actions';
+import { categories } from '../lib/common-items';
 import { itemColourNames, itemPictures } from '../lib/item-art';
 import {
   barcode as barcodeRule,
@@ -17,7 +18,8 @@ import {
   toQuantity,
   units,
 } from '../lib/rules/money';
-import { useWords } from '../lib/words';
+import { useTill } from '../lib/phone/till';
+import { useLanguage, useWords } from '../lib/words';
 import { Busy } from './busy';
 import { Choices } from './choices';
 import { Field, numberInput } from './field';
@@ -27,6 +29,9 @@ import { PhotoPicker } from './photo-picker';
 import { ScanWindow } from './scan-window';
 import { useShop } from './shop-frame';
 import { toast } from './toast';
+
+/** No category can have this name, because names are trimmed. */
+const another = '\n';
 
 type Problems = Partial<
   Record<'name' | 'price' | 'cost' | 'stock' | 'lowAt' | 'barcode', string>
@@ -44,7 +49,16 @@ export function ItemForm({
   onSaved: (next: 'list' | 'scan') => void;
 }) {
   const words = useWords();
+  const language = useLanguage();
   const shop = useShop();
+  const till = useTill();
+  const known = [
+    ...new Set([
+      ...till.items.flatMap((one) => one.category ?? []),
+      ...(item?.category ? [item.category] : []),
+      ...Object.values(categories).map((one) => one[language]),
+    ]),
+  ];
   // Made once, so sending the form twice makes one item.
   const [id] = useState(() => item?.id ?? crypto.randomUUID());
   const [form, setForm] = useState<FormState>({
@@ -59,6 +73,8 @@ export function ItemForm({
     picture: item?.picture ?? 'box',
     colour: item?.colour ?? 'own',
     photoId: item?.photoId ?? null,
+    category: item?.category ?? '',
+    newCategory: '',
   });
   const [problems, setProblems] = useState<Problems>({});
   const [problem, setProblem] = useState('');
@@ -79,6 +95,13 @@ export function ItemForm({
       : 0;
     const lowAt = form.lowAt.trim() ? toQuantity(form.lowAt, form.unit) : null;
     const barcode = form.barcode.trim() || null;
+    const written = form.newCategory.trim();
+    // "snacks" goes into "Snacks" when that is there already.
+    const category =
+      form.category === another
+        ? (known.find((one) => one.toLowerCase() === written.toLowerCase()) ??
+          written)
+        : form.category;
     const found: Problems = {};
     if (!itemName.safeParse(form.name).success)
       found.name = words.itemNameMissing;
@@ -111,6 +134,7 @@ export function ItemForm({
       picture: form.picture,
       colour: form.colour,
       photoId: form.photoId,
+      category: category || null,
       countsStock: form.countsStock,
       lowAt: form.countsStock ? lowAt : null,
       startStock: form.countsStock ? startStock : 0,
@@ -141,7 +165,7 @@ export function ItemForm({
   // A problem in the closed part must be seen.
   const hidden =
     problems.cost || problems.stock || problems.lowAt || problems.barcode;
-  const partClass = 'raised rounded-2xl px-4';
+  const partClass = 'card rounded-2xl px-4';
   const summaryClass =
     'flex min-h-14 cursor-pointer items-center justify-between py-1.5 font-semibold';
 
@@ -161,7 +185,7 @@ export function ItemForm({
           label={words.unit}
           choices={units.map((unit) => ({
             value: unit,
-            name: words.units[unit],
+            name: words.soldAs[unit],
           }))}
           value={form.unit}
           onChange={(unit) => change({ unit })}
@@ -175,9 +199,31 @@ export function ItemForm({
         }
         value={form.price}
         onChange={(price) => change({ price })}
+        help={form.unit === 'piece' ? undefined : words.looseHelp}
         problem={problems.price}
         {...numberInput}
       />
+      <Choices
+        label={words.category}
+        choices={[
+          { value: '', name: words.noCategory },
+          ...known.map((one) => ({ value: one, name: one })),
+          { value: another, name: words.newCategory },
+        ]}
+        value={form.category}
+        onChange={(category) => change({ category })}
+      />
+      {form.category === another && (
+        <Field
+          label={words.categoryName}
+          help={words.categoryHelp}
+          value={form.newCategory}
+          onChange={(newCategory) => change({ newCategory })}
+          maxLength={30}
+          autoComplete="off"
+          autoFocus
+        />
+      )}
 
       <details open={!!item || !!code || !!hidden} className={partClass}>
         <summary className={summaryClass}>{words.moreDetails}</summary>
@@ -204,7 +250,7 @@ export function ItemForm({
               type="button"
               onClick={() => setScanning(true)}
               aria-label={words.scanTitle}
-              className="raised mt-7 grid size-12 shrink-0 place-items-center rounded-xl"
+              className="second mt-7 grid size-12 shrink-0 place-items-center rounded-xl"
             >
               <Icon name="scan" size={20} />
             </button>
@@ -335,4 +381,7 @@ type FormState = {
   picture: ItemData['picture'];
   colour: ItemData['colour'];
   photoId: string | null;
+  /** Nothing, a name, or "another". */
+  category: string;
+  newCategory: string;
 };

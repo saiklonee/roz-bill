@@ -21,7 +21,7 @@ export function ShopData() {
   const { id } = useShop();
   const [isDeleting, setDeleting] = useState(false);
   return (
-    <section className="raised grid gap-3 rounded-2xl p-4 lg:p-5">
+    <section className="card grid gap-3 rounded-2xl p-4 lg:p-5">
       <h2 className="big text-lg">{words.downloadTitle}</h2>
       <p className="text-muted">{words.downloadText}</p>
       <div className="grid grid-cols-2 gap-2">
@@ -30,7 +30,7 @@ export function ShopData() {
             key={name}
             href={`/api/shop/${id}/download/${name}`}
             download
-            className="raised touch flex items-center justify-center rounded-xl p-3 text-center font-semibold"
+            className="second touch flex items-center justify-center rounded-xl p-3 text-center font-semibold"
           >
             {words.downloads[name]}
           </a>
@@ -97,7 +97,7 @@ function DeleteWindow({ onClose }: { onClose: () => void }) {
         />
         <button
           disabled={busy}
-          className="raised touch rounded-xl p-3 text-center font-semibold"
+          className="second touch rounded-xl p-3 text-center font-semibold"
         >
           {busy ? <Busy>{words.deleting}</Busy> : words.deleteForever}
         </button>

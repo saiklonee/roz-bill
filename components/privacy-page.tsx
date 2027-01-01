@@ -29,7 +29,7 @@ export function PrivacyPage() {
       </section>
       <Link
         href="/"
-        className="raised touch mt-8 block rounded-xl p-3 text-center font-semibold"
+        className="second touch mt-8 block rounded-xl p-3 text-center font-semibold"
       >
         {words.toStart}
       </Link>

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { saveItemsAction } from '../app/shop/[shopId]/actions';
-import { commonItems } from '../lib/common-items';
+import { categories, commonItems } from '../lib/common-items';
 import type { ItemForm } from '../lib/item';
 import { useTill } from '../lib/phone/till';
 import { toPaise } from '../lib/rules/money';
@@ -50,6 +50,7 @@ export function CommonItemsPage() {
         costPaise: null,
         colour: 'own',
         photoId: null,
+        category: categories[common.category][language],
         countsStock: false,
         lowAt: null,
         startStock: 0,
@@ -88,7 +89,7 @@ export function CommonItemsPage() {
                     {common[language]}
                   </span>
                   <span className="block text-[13px] text-muted">
-                    {words.units[common.unit]}
+                    {words.soldAs[common.unit]}
                   </span>
                 </span>
                 <input

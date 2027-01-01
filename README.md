@@ -11,7 +11,8 @@ _Shutter uthao, dukaan chalao._
 
 - **Bills** in a few taps or with the camera as a barcode scanner, paid with cash, UPI or udhaar. The bill goes out on WhatsApp.
 - **Works without internet.** Bills are saved on the phone and sent later, and the app says how many are waiting.
-- **Stock** goes down with every bill, and the app says what runs low.
+- **Stock** goes down with every bill, and the app says what runs low. Items have categories, and loose goods such as rice are sold
+  by weight.
 - **Photo to stock:** a photo of a supplier bill becomes lines that the owner checks. Nothing changes before they confirm.
 - **Udhaar book:** who owes how much, every payment, and a reminder on WhatsApp.
 - **The shop day:** open the shutter with the cash in the drawer, close it at night, and see if cash is short.

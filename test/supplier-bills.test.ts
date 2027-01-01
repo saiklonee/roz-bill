@@ -46,6 +46,7 @@ async function newItem(name: string, countsStock = true) {
     picture: 'box',
     colour: 'own',
     photoId: null,
+    category: null,
     countsStock,
     lowAt: null,
     startStock: 5,

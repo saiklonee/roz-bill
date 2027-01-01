@@ -7,34 +7,42 @@ import { isLow, type OwnerItem } from '../lib/item';
 import { photoUrl } from '../lib/photo';
 import { showPrice, showQuantity } from '../lib/show-quantity';
 import { useWords } from '../lib/words';
-import { GlideGroup } from './glide-group';
 import { Icon } from './icon';
+import { GroupChips, useItemGroups } from './item-groups';
 import { ItemTile } from './item-tile';
 import { Page } from './page';
 import { ScanWindow } from './scan-window';
 import { SearchField } from './search-field';
 import { useShop } from './shop-frame';
 
+const addClass =
+  'second touch flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-3 py-1.5 text-[15px] leading-tight font-semibold lg:flex-none lg:px-4 lg:text-[14px]';
+
 export function ItemsPage({
   items,
   hasPhotos,
+  isLowFirst = false,
 }: {
   items: OwnerItem[];
   /** Photos of supplier bills can be read. */
   hasPhotos: boolean;
+  /** Starts with what is running low. */
+  isLowFirst?: boolean;
 }) {
   const words = useWords();
   const shop = useShop();
   const router = useRouter();
   const base = `/shop/${shop.id}/items`;
   const [find, setFind] = useState('');
-  const [onlyLow, setOnlyLow] = useState(false);
+  const { isIn, ...groups } = useItemGroups(items, isLowFirst);
   const [isScanning, setScanning] = useState(false);
 
   const typed = find.trim().toLowerCase();
-  const low = items.filter(isLow);
-  const shown = (onlyLow ? low : items).filter(
-    (item) => item.name.toLowerCase().includes(typed) || item.barcode === typed,
+  // Someone who types looks for it in all items.
+  const shown = items.filter((item) =>
+    typed
+      ? item.name.toLowerCase().includes(typed) || item.barcode === typed
+      : isIn(item),
   );
 
   function open(code: string) {
@@ -72,21 +80,21 @@ export function ItemsPage({
           </Link>
           <Link
             href={`${base}/new`}
-            className="raised rounded-xl p-3.5 text-center font-semibold"
+            className="second rounded-xl p-3.5 text-center font-semibold"
           >
             {words.addItem}
           </Link>
           <button
             type="button"
             onClick={() => setScanning(true)}
-            className="raised rounded-xl p-3.5 text-center font-semibold"
+            className="second rounded-xl p-3.5 text-center font-semibold"
           >
             {words.scanTitle}
           </button>
           {hasPhotos && (
             <Link
               href={`${base}/photo`}
-              className="raised rounded-xl p-3.5 text-center font-semibold"
+              className="second rounded-xl p-3.5 text-center font-semibold"
             >
               {words.billPhoto}
             </Link>
@@ -99,51 +107,34 @@ export function ItemsPage({
             <button
               type="button"
               onClick={() => setScanning(true)}
-              className="raised flex h-12 items-center gap-[9px] rounded-xl px-4 font-semibold"
+              className="second flex h-12 items-center gap-[9px] rounded-xl px-4 font-semibold"
             >
               <Icon name="scan" size={20} />
               {words.scan}
             </button>
           </div>
-          {hasPhotos && (
-            <Link
-              href={`${base}/photo`}
-              className="raised touch mt-3 flex h-12 shrink-0 items-center justify-center gap-[9px] rounded-xl px-4 font-semibold lg:w-fit"
-            >
-              <Icon name="camera" size={20} />
-              {words.billPhoto}
-            </Link>
-          )}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <GlideGroup label={words.pages.items}>
-              {[false, true].map((isLowOnes) => (
-                <button
-                  key={String(isLowOnes)}
-                  type="button"
-                  aria-pressed={onlyLow === isLowOnes}
-                  onClick={() => setOnlyLow(isLowOnes)}
-                  className="touch relative h-9 rounded-[10px] px-3.5 font-semibold text-muted aria-pressed:text-ink"
-                >
-                  {isLowOnes ? words.lowStock : words.allItems}{' '}
-                  <span className="font-normal text-muted">
-                    {isLowOnes ? low.length : items.length}
-                  </span>
-                </button>
-              ))}
-            </GlideGroup>
-            <Link
-              href={`${base}/common`}
-              className="quiet touch flex h-11 items-center rounded-xl px-3 text-accent max-sm:-ml-3"
-            >
+          <div className="mt-2 flex gap-2">
+            {hasPhotos && (
+              <Link href={`${base}/photo`} className={addClass}>
+                <Icon name="camera" size={20} />
+                {words.billPhoto}
+              </Link>
+            )}
+            <Link href={`${base}/common`} className={addClass}>
+              <Icon name="plus" />
               {words.commonItems}
             </Link>
           </div>
-          <ul className="mt-3 grid gap-x-6 lg:grid-cols-2">
+          <GroupChips
+            {...groups}
+            className="-mx-4 mt-3 px-4 lg:mx-0 lg:px-0.5"
+          />
+          <ul className="rows mt-2 lg:grid lg:grid-cols-2 lg:[&>li:nth-child(2)]:border-t-0 lg:[&>li:nth-child(odd)]:border-r-(--line) lg:[&>li:nth-child(odd)]:border-r">
             {shown.map((item) => (
-              <li key={item.id} className="border-b border-line">
+              <li key={item.id}>
                 <Link
                   href={`${base}/${item.id}`}
-                  className="quiet -mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5"
+                  className="quiet flex items-center gap-3 px-4 py-2.5"
                 >
                   <ItemTile
                     picture={item.picture}
@@ -170,7 +161,7 @@ export function ItemsPage({
           </ul>
           {shown.length === 0 && (
             <p className="mt-4 text-muted">
-              {onlyLow && !typed ? words.noLow : words.noItem}
+              {!typed ? words.noLow : words.noItem}
             </p>
           )}
         </>
@@ -183,11 +174,17 @@ export function ItemsPage({
 }
 
 /** What is left. Orange when it is short. */
-export function Left({ item }: { item: OwnerItem }) {
+export function Left({
+  item,
+  isBig = false,
+}: {
+  item: OwnerItem;
+  isBig?: boolean;
+}) {
   const words = useWords();
   return (
     <span
-      className={`shrink-0 text-[13px] ${isLow(item) ? 'rounded-lg bg-short-bg px-2 py-1 font-semibold text-short' : 'text-muted'}`}
+      className={`shrink-0 ${isBig ? 'text-2xl font-semibold' : 'text-[13px]'} ${isLow(item) ? 'rounded-lg bg-short-bg px-2 py-1 font-semibold text-short' : isBig ? '' : 'text-muted'}`}
     >
       {words.stockLeft(showQuantity(Math.max(item.left, 0), item.unit))}
     </span>

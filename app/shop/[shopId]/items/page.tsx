@@ -5,9 +5,16 @@ import { canReadBills } from '../../../../server/read-bill';
 
 export default async function Page({
   params,
+  searchParams,
 }: PageProps<'/shop/[shopId]/items'>) {
   const { shopId } = await params;
   const items = await listItems(await requireOwner(shopId));
   const { isDemo } = await requireShop(shopId);
-  return <ItemsPage items={items} hasPhotos={isDemo || canReadBills()} />;
+  return (
+    <ItemsPage
+      items={items}
+      hasPhotos={isDemo || canReadBills()}
+      isLowFirst={'low' in (await searchParams)}
+    />
+  );
 }

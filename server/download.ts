@@ -40,7 +40,7 @@ const lists = {
     left join bill_item_costs k on k.shop_id = l.shop_id and k.bill_item_id = l.id
     order by b.sold_at, b.number, l.name`,
   items: `
-    select i.name, i.barcode, i.unit, ${rupees('i.price_paise')} as price,
+    select i.name, i.category, i.barcode, i.unit, ${rupees('i.price_paise')} as price,
       ${rupees('k.cost_paise')} as cost,
       case when i.counts_stock then ${quantity(
         'i.unit',

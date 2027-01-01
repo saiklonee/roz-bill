@@ -103,7 +103,7 @@ export function ScanWindow({
           inputMode="numeric"
           autoComplete="off"
         />
-        <button className="raised touch h-12 rounded-xl text-center font-semibold">
+        <button className="second touch h-12 rounded-xl text-center font-semibold">
           {words.useCode}
         </button>
         <button

@@ -26,7 +26,7 @@ import { useShop } from './shop-frame';
 import { toast } from './toast';
 
 const buttonClass =
-  'raised touch h-12 rounded-xl px-4 text-center font-semibold';
+  'second touch h-12 rounded-xl px-4 text-center font-semibold';
 
 export function ItemPage({
   item,
@@ -66,95 +66,100 @@ export function ItemPage({
 
   return (
     <Page title={item.name} back={list}>
-      <div className="max-w-xl">
-        <div className="flex items-center gap-4">
-          <ItemTile
-            picture={item.picture}
-            colour={item.colour}
-            photo={photoUrl(shop.id, item.photoId)}
-            className="size-24 rounded-2xl"
-          />
-          <div className="leading-relaxed">
-            <p className="big text-[28px] leading-tight">
-              {showPrice(words, item)}
-            </p>
-            {item.costPaise !== null && (
-              <p className="text-muted">
-                {words.costIs(formatMoney(item.costPaise))}
-              </p>
-            )}
-            {item.barcode && <p className="text-muted">{item.barcode}</p>}
-          </div>
-        </div>
+      <div className="split">
+        <div>
+          <section className="card rounded-2xl p-4">
+            <div className="flex items-center gap-4">
+              <ItemTile
+                picture={item.picture}
+                colour={item.colour}
+                photo={photoUrl(shop.id, item.photoId)}
+                className="size-24 rounded-2xl"
+              />
+              <div className="leading-relaxed">
+                <p className="big text-[28px] leading-tight">
+                  {showPrice(words, item)}
+                </p>
+                {item.costPaise !== null && (
+                  <p className="text-muted">
+                    {words.costIs(formatMoney(item.costPaise))}
+                  </p>
+                )}
+                {item.barcode && <p className="text-muted">{item.barcode}</p>}
+              </div>
+            </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {item.countsStock ? (
-            <Left item={item} />
-          ) : (
-            <span className="text-muted">{words.stockOff}</span>
-          )}
-          {item.left < 0 && (
-            <span className="text-muted">
-              {words.soldMore(showQuantity(-item.left, item.unit))}
-            </span>
-          )}
-        </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+              {item.countsStock ? (
+                <Left item={item} isBig />
+              ) : (
+                <span className="text-muted">{words.stockOff}</span>
+              )}
+              {item.left < 0 && (
+                <span className="text-muted">
+                  {words.soldMore(showQuantity(-item.left, item.unit))}
+                </span>
+              )}
+            </div>
+          </section>
 
-        <div className="mt-5 flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={() => setOpen('form')}
-            className={buttonClass}
-          >
-            {words.editItem}
-          </button>
-          {item.countsStock && (
+          <div className="mt-3 flex flex-wrap gap-2.5">
             <button
               type="button"
-              onClick={() => setOpen('count')}
+              onClick={() => setOpen('form')}
               className={buttonClass}
             >
-              {words.correctStock}
+              {words.editItem}
             </button>
-          )}
+            {item.countsStock && (
+              <button
+                type="button"
+                onClick={() => setOpen('count')}
+                className={buttonClass}
+              >
+                {words.correctStock}
+              </button>
+            )}
+          </div>
         </div>
-
-        <h2 className="big mt-8 mb-1 text-lg">{words.stockChanges}</h2>
-        {changes.length === 0 && (
-          <p className="text-muted">{words.noChanges}</p>
-        )}
-        <ul>
-          {changes.map((change) => (
-            <li
-              key={change.id}
-              className="flex items-center justify-between gap-3 border-b border-line py-2.5"
-            >
-              <span className="min-w-0 leading-[1.35]">
-                <span className="block font-semibold">
-                  {words.changeKinds[change.kind]}
-                  {change.billNumber && ` · ${change.billNumber}`}
+        <div>
+          <h2 className="big mb-2 text-lg max-lg:mt-7">{words.stockChanges}</h2>
+          {changes.length === 0 && (
+            <p className="text-muted">{words.noChanges}</p>
+          )}
+          <ul className="rows">
+            {changes.map((change) => (
+              <li
+                key={change.id}
+                className="flex items-center justify-between gap-3 px-4 py-2.5"
+              >
+                <span className="min-w-0 leading-[1.35]">
+                  <span className="block font-semibold">
+                    {words.changeKinds[change.kind]}
+                    {change.billNumber && ` · ${change.billNumber}`}
+                  </span>
+                  <span className="block text-[13px] text-muted">
+                    {showDay(shopDay(new Date(change.at)), language)},{' '}
+                    {showTime(change.at, language)}
+                    {change.note && ` · ${change.note}`}
+                  </span>
                 </span>
-                <span className="block text-[13px] text-muted">
-                  {showDay(shopDay(new Date(change.at)), language)},{' '}
-                  {showTime(change.at, language)}
-                  {change.note && ` · ${change.note}`}
+                <span className="font-semibold">
+                  {change.quantity > 0 && '+'}
+                  {showQuantity(change.quantity, item.unit)}
                 </span>
-              </span>
-              <span className="font-semibold">
-                {change.quantity > 0 && '+'}
-                {showQuantity(change.quantity, item.unit)}
-              </span>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
 
-        <button
-          type="button"
-          onClick={() => setOpen('remove')}
-          className="quiet touch mt-6 -ml-3 h-11 rounded-xl px-3 text-muted"
-        >
-          {words.removeItem}
-        </button>
+          <button
+            type="button"
+            onClick={() => setOpen('remove')}
+            className="quiet touch mt-6 -ml-3 h-11 rounded-xl px-3 text-muted"
+          >
+            {words.removeItem}
+          </button>
+        </div>
       </div>
       {open === 'count' && (
         <CountWindow

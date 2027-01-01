@@ -74,7 +74,7 @@ export function TodayPage({ day, now }: { day: DayView; now: NowView }) {
         </header>
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-8">
-          <div className="flex min-w-0 flex-1 flex-col gap-[30px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-6">
             <Sales day={day} />
             <div className="hidden lg:contents">
               <BestSellers day={day} />
@@ -87,9 +87,12 @@ export function TodayPage({ day, now }: { day: DayView; now: NowView }) {
                 <Counted count={day.count} />
               </Card>
             )}
-            <Drawer day={day} />
+            <Drawer day={day} folds />
             <ToCollect udhaar={now.udhaar} />
             <RunningLow low={now.low} />
+            <div className="lg:hidden">
+              <LatestBills day={day} />
+            </div>
           </div>
         </div>
       </div>

@@ -46,7 +46,7 @@ export const copyForPhone = (member: Member, deviceId: string) =>
     // Most sold first, so the first screen has what is needed all day.
     const { rows: items } = await client.query<PhoneCopy['items'][number]>(
       `select i.id, i.name, i.barcode, i.unit, i.price_paise as "pricePaise", i.picture,
-         i.colour, i.photo_id as "photoId", coalesce(s.sold, 0) as sold,
+         i.colour, i.photo_id as "photoId", i.category, coalesce(s.sold, 0) as sold,
          i.counts_stock and coalesce((select sum(m.quantity) from stock_movements m
            where m.shop_id = i.shop_id and m.item_id = i.id), 0) <= 0 as "isOut"
        from items i

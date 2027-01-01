@@ -28,6 +28,7 @@ export function BillsPage({
   isNewest,
   older,
   isOnlyPhone = false,
+  openId,
 }: {
   bills: SavedBill[];
   /** The bills on the phone belong only above the newest ones. */
@@ -36,12 +37,16 @@ export function BillsPage({
   older?: string;
   /** Without internet: the bills of the server are not here. */
   isOnlyPhone?: boolean;
+  /** This bill is open from the start. */
+  openId?: string;
 }) {
   const words = useWords();
   const language = useLanguage();
   const shop = useShop();
   const { waiting, customers, retry } = useTill();
-  const [opened, setOpened] = useState<ListedBill>();
+  const [opened, setOpened] = useState<ListedBill | undefined>(() =>
+    bills.find((bill) => bill.id === openId),
+  );
 
   useFreshPage();
 
@@ -89,9 +94,9 @@ export function BillsPage({
 
   return (
     <Page title={words.billsTitle} back={`/shop/${shop.id}/more`}>
-      <div className="max-w-xl">
+      <div className="max-w-xl lg:max-w-none">
         {refused.length > 0 && (
-          <section className="raised mb-4 rounded-2xl p-4">
+          <section className="card mb-4 rounded-2xl p-4">
             <h2 className="font-semibold">{words.needsLook}</h2>
             <ul>
               {refused.map((operation) => (
@@ -110,7 +115,7 @@ export function BillsPage({
                   <button
                     type="button"
                     onClick={() => void retry(operation)}
-                    className="raised touch h-11 shrink-0 rounded-xl px-3 font-semibold"
+                    className="second touch h-11 shrink-0 rounded-xl px-3 font-semibold"
                   >
                     {words.tryAgain}
                   </button>
@@ -130,44 +135,52 @@ export function BillsPage({
         ) : (
           all.length === 0 && <p className="text-muted">{words.billsEmpty}</p>
         )}
-        <ul>
-          {all.map((bill, index) => (
-            <li key={bill.id}>
-              {bill.shopDay !== all[index - 1]?.shopDay && (
-                <h2 className="big pt-4 pb-1 text-lg">
-                  {showDay(bill.shopDay, language, true)}
-                </h2>
-              )}
-              <button
-                type="button"
-                onClick={() => setOpened(bill)}
-                className="quiet -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl border-b border-line px-2 py-2.5"
-              >
-                <span className="min-w-0 flex-1 leading-[1.35]">
-                  <span className="block font-semibold">
-                    {bill.number}
-                    {bill.customer && ` · ${bill.customer}`}
-                  </span>
-                  <span className="flex items-center gap-1.5 text-[13px] text-muted">
-                    {bill.isWaiting && <Icon name="waiting" size={16} />}
-                    {showTime(bill.soldAt, language)} ·{' '}
-                    {words.itemCount(bill.lines.length)}
-                    {bill.cancelled && ` · ${words.cancelled}`}
-                  </span>
-                </span>
-                <span
-                  className={`font-semibold ${bill.cancelled ? 'text-muted line-through' : ''}`}
-                >
-                  {money(bill.totalPaise)}
-                </span>
-              </button>
-            </li>
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          {[...new Set(all.map((bill) => bill.shopDay))].map((day) => (
+            <section key={day}>
+              <h2 className="big mb-2 text-lg">
+                {showDay(day, language, true)}
+              </h2>
+              <ul className="rows">
+                {all
+                  .filter((bill) => bill.shopDay === day)
+                  .map((bill) => (
+                    <li key={bill.id}>
+                      <button
+                        type="button"
+                        onClick={() => setOpened(bill)}
+                        className="quiet flex w-full items-center gap-3 px-4 py-2.5"
+                      >
+                        <span className="min-w-0 flex-1 leading-[1.35]">
+                          <span className="block font-semibold">
+                            {bill.number}
+                            {bill.customer && ` · ${bill.customer}`}
+                          </span>
+                          <span className="flex items-center gap-1.5 text-[13px] text-muted">
+                            {bill.isWaiting && (
+                              <Icon name="waiting" size={16} />
+                            )}
+                            {showTime(bill.soldAt, language)} ·{' '}
+                            {words.itemCount(bill.lines.length)}
+                            {bill.cancelled && ` · ${words.cancelled}`}
+                          </span>
+                        </span>
+                        <span
+                          className={`font-semibold ${bill.cancelled ? 'text-muted line-through' : ''}`}
+                        >
+                          {money(bill.totalPaise)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
         {older && (
           <Link
             href={`?before=${encodeURIComponent(older)}`}
-            className="raised mt-4 block rounded-xl p-3 text-center font-semibold"
+            className="second mt-4 block rounded-xl p-3 text-center font-semibold"
           >
             {words.olderBills}
           </Link>
@@ -233,7 +246,7 @@ export function BillWindow({
           <button
             type="button"
             onClick={() => void cancel()}
-            className="raised touch h-12 rounded-xl text-center font-semibold"
+            className="second touch h-12 rounded-xl text-center font-semibold"
           >
             {words.cancelBill}
           </button>

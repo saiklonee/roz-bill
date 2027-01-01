@@ -35,6 +35,8 @@ export const en = {
   sold: (quantity: string) => `${quantity} sold`,
   latestBills: 'Latest bills',
   seeAll: (count: number) => `See all ${count}`,
+  noBillsToday: 'No bills yet today.',
+  showDrawer: 'How it came about',
   time: 'Time',
   paidWith: 'Paid with',
   amount: 'Amount',
@@ -46,7 +48,8 @@ export const en = {
   runningLow: 'Running low',
   toCollect: 'Udhaar to collect',
   moreCustomers: (count: number) => `and ${count} more customers`,
-  customers: (count: number) => `${count} customers`,
+  customers: (count: number) =>
+    count === 1 ? '1 customer' : `${count} customers`,
 
   // Opening and closing the shop
   openShop: 'Open shop',
@@ -138,8 +141,6 @@ export const en = {
 
   // Udhaar
   udhaarEmpty: 'Customers who pay later will be here.',
-  owedBy: (money: string, count: number) =>
-    `${money} from ${count === 1 ? '1 customer' : `${count} customers`}`,
   nobodyOwes: 'Nobody owes you anything.',
   searchCustomer: 'Find a customer',
   noCustomer: 'No customer with that name.',
@@ -438,7 +439,20 @@ export const en = {
   editItem: 'Change item',
   itemName: 'Name',
   price: 'Price in ₹',
-  unit: 'Sold by',
+  unit: 'How do you sell it?',
+  soldAs: {
+    piece: 'By piece or packet',
+    kg: 'Loose, by kilo',
+    litre: 'Loose, by litre',
+  },
+  looseHelp:
+    'When you tap it on a bill, you choose how much, such as 250 g, or for ₹20.',
+  loose: 'Loose',
+  category: 'Category',
+  noCategory: 'None',
+  newCategory: 'New category',
+  categoryName: 'Name of the new category',
+  categoryHelp: 'Such as Snacks. It becomes a button above your items.',
   units: { piece: 'Piece', kg: 'Kilo', litre: 'Litre' },
   moreDetails: 'Cost, stock and barcode',
   cost: 'Cost in ₹, what you pay for it',

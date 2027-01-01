@@ -87,7 +87,7 @@ export function CashPage({ moves }: { moves: CashMove[] }) {
       action={<WaitingNote className="lg:hidden" />}
     >
       <form
-        className="max-w-md"
+        className="card max-w-md rounded-2xl p-4 lg:p-5"
         onSubmit={(event) => {
           event.preventDefault();
           void add();
@@ -128,12 +128,12 @@ export function CashPage({ moves }: { moves: CashMove[] }) {
       </form>
       {all.length > 0 && (
         <section className="mt-7 max-w-md">
-          <h2 className="big mb-1 text-lg">{words.movedToday}</h2>
-          <ul>
+          <h2 className="big mb-2 text-lg">{words.movedToday}</h2>
+          <ul className="rows">
             {all.map((move) => (
               <li
                 key={move.id}
-                className="flex justify-between gap-3 border-b border-line py-3"
+                className="flex justify-between gap-3 px-4 py-3"
               >
                 <span className="min-w-0 break-words">
                   {words.cashReasons[move.reason]}
@@ -141,7 +141,9 @@ export function CashPage({ moves }: { moves: CashMove[] }) {
                     <span className="block text-muted">{move.note}</span>
                   )}
                 </span>
-                <span className="shrink-0 font-semibold">
+                <span
+                  className={`shrink-0 font-semibold ${move.direction === 'in' ? 'text-good' : ''}`}
+                >
                   {move.direction === 'in' ? '+' : '−'}{' '}
                   {money(move.amountPaise)}
                 </span>

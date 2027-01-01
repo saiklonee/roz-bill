@@ -43,7 +43,7 @@ export function PhotoPicker({
       </p>
       <div className="flex flex-wrap items-center gap-3">
         {children}
-        <label className="raised touch flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3.5 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-accent">
+        <label className="second touch flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3.5 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-accent">
           {busy ? (
             <Busy>{words.saving}</Busy>
           ) : (

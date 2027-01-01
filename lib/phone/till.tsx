@@ -235,6 +235,7 @@ export function PracticeTill({ children }: { children: ReactNode }) {
             picture: 'box',
             colour: 'own',
             photoId: null,
+            category: null,
             sold: 0,
             isOut: false,
           },

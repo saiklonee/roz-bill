@@ -71,7 +71,10 @@ export function QuickItemWindow({
         />
         <Choices
           label={words.unit}
-          choices={units.map((one) => ({ value: one, name: words.units[one] }))}
+          choices={units.map((one) => ({
+            value: one,
+            name: words.soldAs[one],
+          }))}
           value={unit}
           onChange={setUnit}
         />

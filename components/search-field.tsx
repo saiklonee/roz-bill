@@ -16,7 +16,7 @@ export function SearchField({
   const words = useWords();
   const name = label ?? words.findItem;
   return (
-    <label className="raised flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3.5 text-muted has-focus-visible:outline-2 has-focus-visible:outline-accent">
+    <label className="field flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3.5 text-muted has-focus-visible:outline-2 has-focus-visible:outline-accent">
       <Icon name="search" />
       <input
         type="search"

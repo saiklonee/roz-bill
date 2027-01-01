@@ -71,7 +71,7 @@ export function ReceiveWindow({
             type="button"
             disabled={busy}
             onClick={() => void receive()}
-            className="raised touch min-h-12 rounded-xl p-3 text-center font-semibold"
+            className="second touch min-h-12 rounded-xl p-3 text-center font-semibold"
           >
             {words.keepAhead(money(extra))}
           </button>
@@ -110,7 +110,7 @@ export function ReceiveWindow({
           <button
             type="button"
             onClick={() => setTyped(fromPaise(owes))}
-            className="raised touch mt-2.5 h-11 rounded-xl px-4 font-semibold"
+            className="second touch mt-2.5 h-11 rounded-xl px-4 font-semibold"
           >
             {words.allOfIt(money(owes))}
           </button>

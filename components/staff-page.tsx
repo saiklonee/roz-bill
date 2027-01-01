@@ -20,7 +20,7 @@ import { useShop } from './shop-frame';
 import { toast } from './toast';
 import { WhatsAppLink } from './whatsapp-link';
 
-const cardClass = 'raised grid gap-4 rounded-2xl p-4 lg:p-5';
+const cardClass = 'card grid gap-4 rounded-2xl p-4 lg:p-5';
 
 /** Who else makes bills here: invite them, limit their discount, or remove them. */
 export function StaffPage({ staff }: { staff: StaffView }) {
@@ -28,7 +28,7 @@ export function StaffPage({ staff }: { staff: StaffView }) {
   const { id } = useShop();
   return (
     <Page title={words.staff} back={`/shop/${id}/more`}>
-      <div className="grid max-w-xl gap-5">
+      <div className="grid max-w-xl items-start gap-5 lg:max-w-none lg:grid-cols-2">
         <People people={staff.people} />
         <Invite until={staff.inviteUntil} />
         <Discount percent={staff.discountPercent} />
@@ -109,7 +109,7 @@ function RemoveWindow({
       <button
         onClick={remove}
         disabled={busy}
-        className="raised touch mt-5 w-full rounded-xl p-3 text-center font-semibold"
+        className="second touch mt-5 w-full rounded-xl p-3 text-center font-semibold"
       >
         {busy ? <Busy>{words.saving}</Busy> : words.remove}
       </button>
@@ -157,7 +157,7 @@ function Invite({ until }: { until: string | null }) {
           </WhatsAppLink>
           <button
             onClick={copy}
-            className="raised touch rounded-xl p-3 text-center font-semibold"
+            className="second touch rounded-xl p-3 text-center font-semibold"
           >
             {words.copyLink}
           </button>
@@ -217,7 +217,7 @@ function Discount({ percent }: { percent: number }) {
       />
       <button
         disabled={busy}
-        className="raised touch rounded-xl p-3 text-center font-semibold"
+        className="second touch rounded-xl p-3 text-center font-semibold"
       >
         {busy ? <Busy>{words.saving}</Busy> : words.save}
       </button>

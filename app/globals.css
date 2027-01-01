@@ -6,20 +6,26 @@
 :root,
 [data-theme] {
   color-scheme: light dark;
-  --canvas: light-dark(#e9ebea, #0f1111);
-  --panel: light-dark(#fafbfa, #171919);
-  --float: light-dark(#ffffff, #1d2020);
-  --well: light-dark(#ffffff, #111313);
-  --col: light-dark(rgb(16 28 25 / 0.045), rgb(255 255 255 / 0.045));
-  --line: light-dark(rgb(16 28 25 / 0.11), rgb(255 255 255 / 0.085));
-  --ink: light-dark(#151a19, #f1f4f3);
-  --scrollbar: light-dark(rgb(16 28 25 / 0.28), rgb(255 255 255 / 0.2));
-  --muted: light-dark(#56615e, #a0aaa7);
+  --canvas: light-dark(#eceff3, #0f1114);
+  --panel: light-dark(#f9fafc, #16191d);
+  --float: light-dark(#ffffff, #1d2126);
+  --well: light-dark(#ffffff, #111317);
+  --col: light-dark(rgb(18 28 45 / 0.05), rgb(255 255 255 / 0.05));
+  --line: light-dark(rgb(18 28 45 / 0.11), rgb(255 255 255 / 0.09));
+  --ink: light-dark(#141a22, #f0f3f7);
+  --scrollbar: light-dark(rgb(18 28 45 / 0.28), rgb(255 255 255 / 0.2));
+  --muted: light-dark(#545f6d, #a0a9b5);
   --accent: light-dark(#0b55c4, #8bb8ff);
+  /* Behind what is chosen, and the second button. */
+  --accent-bg: light-dark(#e3ecfb, #22314a);
+  /* The panel with the one number that matters. */
+  --lead: light-dark(#0c3c86, #14315f);
+  /* Money that came in, and a drawer that is exactly right. */
+  --good: light-dark(#17663f, #7fd3a4);
   --short: light-dark(#8f4700, #f7ab4a);
   --short-bg: light-dark(#ffeccf, rgb(247 171 74 / 0.13));
   --leave: light-dark(#a8201a, #ffa59e);
-  --field-line: light-dark(#7d8986, #64706d);
+  --field-line: light-dark(#7c8794, #646e7b);
   /* The bar on Today: cash, UPI, udhaar. */
   --cash: light-dark(#0b55c4, #8bb8ff);
   --upi: light-dark(#7fb0ff, #3d7be0);
@@ -53,6 +59,8 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-bg: var(--accent-bg);
+  --color-good: var(--good);
   --color-short: var(--short);
   --color-short-bg: var(--short-bg);
   --color-leave: var(--leave);
@@ -311,8 +319,8 @@
 /* Utilities, so that they also work with a size in front: lg:raised. */
 @utility raised {
   background: linear-gradient(
-    light-dark(#ffffff, #303535),
-    light-dark(#f3f5f4, #262a2a)
+    light-dark(#ffffff, #2b3138),
+    light-dark(#f4f6f9, #23282e)
   );
   box-shadow:
     0 0 0 1px light-dark(rgb(16 28 25 / 0.12), rgb(0 0 0 / 0.6)),
@@ -322,4 +330,85 @@
 
 @utility outlined {
   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* A surface that holds things. It is not pressed, so it does not look like a button. */
+@utility card {
+  background: light-dark(#ffffff, #1b1f24);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px light-dark(rgb(18 28 45 / 0.05), transparent);
+}
+
+/* A card full of rows that can be opened. */
+@utility rows {
+  /* Without this the page squeezes the list and cuts off its last rows. */
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: light-dark(#ffffff, #1b1f24);
+  border: 1px solid var(--line);
+
+  &:empty {
+    display: none;
+  }
+
+  & > li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  /* Inside, because the corners of the card cut it off. */
+  & :focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+/* On a computer: the summary on the left and the list on the right. */
+@utility split {
+  max-width: 36rem;
+
+  @media (width >= 64rem) {
+    display: grid;
+    max-width: none;
+    grid-template-columns: 380px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+}
+
+/* Every button that is not the main one. */
+@utility second {
+  background: var(--accent-bg);
+  color: var(--accent);
+
+  &:hover {
+    background: light-dark(#d5e3f9, #2a3c5a);
+  }
+}
+
+/* One of a few to choose from. The chosen one is filled. */
+@utility chip {
+  background: var(--well);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px
+    light-dark(rgb(18 28 45 / 0.18), rgb(255 255 255 / 0.17));
+
+  &:is([aria-pressed='true'], :has(:checked)) {
+    background: var(--accent-bg);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+}
+
+/* One per page at most. Everything inside takes the colours for a dark blue background. */
+@utility lead {
+  --ink: #ffffff;
+  --muted: #c6d6f2;
+  --line: rgb(255 255 255 / 0.2);
+  --cash: #ffffff;
+  --upi: #8fbaff;
+  --owed: #7391c4;
+
+  background: var(--lead);
+  color: var(--ink);
 }

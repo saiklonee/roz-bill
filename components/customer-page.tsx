@@ -126,81 +126,87 @@ export function CustomerPage({
       back={back}
       action={<WaitingNote className="lg:hidden" />}
     >
-      <div className="max-w-xl">
-        <p className="text-muted">
-          {owesPaise < 0 ? words.paidAhead : words.stillOwes}
-        </p>
-        <p className="big text-[40px] leading-tight lg:text-5xl">
-          {owesPaise < 0
-            ? words.inAdvance(money(-owesPaise))
-            : money(owesPaise)}
-        </p>
-        <p className="mt-1 text-muted">{customer.phone ?? words.noPhone}</p>
-        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => setOpen('receive')}
-            className="go touch rounded-xl p-3.5 font-semibold"
-          >
-            {words.receivePayment}
-          </button>
-          {owesPaise > 0 && (
+      <div className="split">
+        <div>
+          <section className="lead rounded-2xl p-5">
+            <h2 className="text-muted">
+              {owesPaise < 0 ? words.paidAhead : words.stillOwes}
+            </h2>
+            <p className="big text-[40px] leading-tight lg:text-5xl">
+              {owesPaise < 0
+                ? words.inAdvance(money(-owesPaise))
+                : money(owesPaise)}
+            </p>
+            <p className="mt-1 text-muted">{customer.phone ?? words.noPhone}</p>
+          </section>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
             <button
               type="button"
-              onClick={() => setOpen('remind')}
-              className="raised touch rounded-xl p-3.5 text-center font-semibold"
+              onClick={() => setOpen('receive')}
+              className="go touch rounded-xl p-3.5 font-semibold"
             >
-              {words.sendReminder}
+              {words.receivePayment}
             </button>
-          )}
+            {owesPaise > 0 && (
+              <button
+                type="button"
+                onClick={() => setOpen('remind')}
+                className="second touch rounded-xl p-3.5 text-center font-semibold"
+              >
+                {words.sendReminder}
+              </button>
+            )}
+          </div>
         </div>
-
-        <h2 className="big mt-7 mb-1 text-lg">{words.allChanges}</h2>
-        {isOnlyPhone && (
-          <p className="py-2 text-muted">{words.changesOnlyOnPhone}</p>
-        )}
-        {!isOnlyPhone && all.length === 0 && (
-          <p className="py-2 text-muted">{words.noChanges}</p>
-        )}
-        <ul>
-          {all.map((change) => {
-            const { billId, isWaiting, amountPaise } = change;
-            const text = (
-              <>
-                <span className="min-w-0 flex-1 leading-[1.35]">
-                  <span className="block font-semibold">
-                    {nameOf(change, words)}
+        <div>
+          <h2 className="big mb-2 text-lg max-lg:mt-7">{words.allChanges}</h2>
+          {isOnlyPhone && (
+            <p className="py-2 text-muted">{words.changesOnlyOnPhone}</p>
+          )}
+          {!isOnlyPhone && all.length === 0 && (
+            <p className="py-2 text-muted">{words.noChanges}</p>
+          )}
+          <ul className="rows">
+            {all.map((change) => {
+              const { billId, isWaiting, amountPaise } = change;
+              const text = (
+                <>
+                  <span className="min-w-0 flex-1 leading-[1.35]">
+                    <span className="block font-semibold">
+                      {nameOf(change, words)}
+                    </span>
+                    <span className="flex items-center gap-1.5 text-[13px] text-muted">
+                      {isWaiting && <Icon name="waiting" size={16} />}
+                      {showDay(shopDay(new Date(change.at)), language)},{' '}
+                      {showTime(change.at, language)}
+                    </span>
                   </span>
-                  <span className="flex items-center gap-1.5 text-[13px] text-muted">
-                    {isWaiting && <Icon name="waiting" size={16} />}
-                    {showDay(shopDay(new Date(change.at)), language)},{' '}
-                    {showTime(change.at, language)}
-                  </span>
-                </span>
-                <span className="shrink-0 font-semibold">
-                  {amountPaise > 0 ? '+' : '−'} {money(Math.abs(amountPaise))}
-                </span>
-              </>
-            );
-            const row =
-              '-mx-2 flex min-h-14 w-[calc(100%+1rem)] items-center gap-3 border-b border-line px-2 py-2.5';
-            return (
-              <li key={change.id}>
-                {billId && !isWaiting ? (
-                  <button
-                    type="button"
-                    onClick={() => void openBill(billId)}
-                    className={`quiet rounded-xl ${row}`}
+                  <span
+                    className={`shrink-0 font-semibold ${amountPaise < 0 ? 'text-good' : ''}`}
                   >
-                    {text}
-                  </button>
-                ) : (
-                  <div className={row}>{text}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                    {amountPaise > 0 ? '+' : '−'} {money(Math.abs(amountPaise))}
+                  </span>
+                </>
+              );
+              const row = 'flex min-h-14 w-full items-center gap-3 px-4 py-2.5';
+              return (
+                <li key={change.id}>
+                  {billId && !isWaiting ? (
+                    <button
+                      type="button"
+                      onClick={() => void openBill(billId)}
+                      className={`quiet ${row}`}
+                    >
+                      {text}
+                    </button>
+                  ) : (
+                    <div className={row}>{text}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
       {open === 'receive' && (
         <ReceiveWindow customer={customer} onClose={() => setOpen(undefined)} />

@@ -19,7 +19,9 @@ test('a part is paid, then too much after a question, and the cash is in the dra
   const { shop } = await udhaarShop(page, 500);
   await openDay(page, shop, '100');
   await page.goto(`${shop}/udhaar`);
-  await expect(page.getByText('₹500 from 1 customer')).toBeVisible();
+  await expect(
+    page.locator('section', { hasText: 'Udhaar to collect' }),
+  ).toContainText('₹5001 customer');
   await page.getByLabel('Find a customer').fill('nobody');
   await expect(page.getByText('No customer with that name.')).toBeVisible();
   await page.getByLabel('Find a customer').fill('sur');
@@ -56,6 +58,10 @@ test('a part is paid, then too much after a question, and the cash is in the dra
   await expect(page.getByText('₹50 in advance')).toBeVisible();
   // ₹100 from the morning and ₹200 of udhaar. The UPI money is not in the drawer.
   await page.goto(shop);
+  // On a phone the calculation is folded.
+  const how = page.getByText('How it came about');
+  await expect(page.getByText('Cash in the drawer')).toBeVisible();
+  if (await how.isVisible()) await how.click();
   await expect(page.getByText('Udhaar paid back')).toBeVisible();
   await expect(page.getByText('₹300', { exact: true })).toBeVisible();
 });
@@ -76,7 +82,9 @@ test('a payment without internet, the page opened again, and it arrives once', a
   await expect(main.getByText('₹300', { exact: true })).toBeVisible();
 
   await page.goto(`${shop}/udhaar`);
-  await expect(page.getByText('₹300 from 1 customer')).toBeVisible();
+  await expect(
+    page.locator('section', { hasText: 'Udhaar to collect' }),
+  ).toContainText('₹3001 customer');
   await page.getByRole('link', { name: /^Suresh/ }).click();
   await expect(main.getByText('− ₹200')).toBeVisible();
   await expect(main.getByText(/^Without internet you only see/)).toBeVisible();

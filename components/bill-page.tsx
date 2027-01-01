@@ -17,6 +17,7 @@ import { showPrice, showQuantity } from '../lib/show-quantity';
 import { useWords } from '../lib/words';
 import { Field, numberInput } from './field';
 import { Icon } from './icon';
+import { GroupChips, useItemGroups } from './item-groups';
 import { ItemTile } from './item-tile';
 import { Modal } from './modal';
 import { Payment, type Paid } from './payment';
@@ -63,6 +64,7 @@ export function BillPage({ isPractice = false }: { isPractice?: boolean }) {
   const [done, setDone] = useState<DoneBill>();
   const [busy, setBusy] = useState(false);
   const [find, setFind] = useState('');
+  const { isIn, ...groups } = useItemGroups(till.items);
   const [open, setOpen] = useState<Window>();
   const sheet = useRef<HTMLDialogElement>(null);
   const isSaving = useRef(false);
@@ -144,6 +146,7 @@ export function BillPage({ isPractice = false }: { isPractice?: boolean }) {
       picture: 'box',
       colour: 'own',
       photoId: null,
+      category: null,
       sold: 0,
       isOut: false,
     });
@@ -191,8 +194,11 @@ export function BillPage({ isPractice = false }: { isPractice?: boolean }) {
   }
 
   const typed = find.trim().toLowerCase();
-  const found = till.items.filter(
-    (item) => item.name.toLowerCase().includes(typed) || item.barcode === typed,
+  // Someone who types looks for it in all items.
+  const found = till.items.filter((item) =>
+    typed
+      ? item.name.toLowerCase().includes(typed) || item.barcode === typed
+      : isIn(item),
   );
 
   return (
@@ -220,13 +226,14 @@ export function BillPage({ isPractice = false }: { isPractice?: boolean }) {
           <button
             type="button"
             onClick={() => setOpen({ kind: 'scan' })}
-            className="raised flex h-12 items-center gap-[9px] rounded-xl px-4 font-semibold lg:text-[15px]"
+            className="second flex h-12 items-center gap-[9px] rounded-xl px-4 font-semibold lg:text-[15px]"
           >
             <Icon name="scan" size={20} />
             {words.scan}
           </button>
         </div>
 
+        <GroupChips {...groups} className="-mt-1 mb-1.5 px-4 lg:px-0.5" />
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-4 lg:-mx-1 lg:px-1">
           {!till.isReady ? (
             <NotReady />
@@ -264,7 +271,7 @@ export function BillPage({ isPractice = false }: { isPractice?: boolean }) {
                 onClick={() =>
                   setOpen({ kind: 'new', name: find.trim(), barcode: null })
                 }
-                className="raised touch mt-3 rounded-xl px-4 py-3 font-semibold"
+                className="second touch mt-3 rounded-xl px-4 py-3 font-semibold"
               >
                 {words.addNamed(find.trim())}
               </button>
@@ -430,7 +437,7 @@ function NotReady() {
         <button
           type="button"
           onClick={() => void refresh()}
-          className="raised touch mt-4 rounded-xl px-4 py-3 font-semibold"
+          className="second touch mt-4 rounded-xl px-4 py-3 font-semibold"
         >
           {words.tryAgain}
         </button>
@@ -486,7 +493,7 @@ function ClosedWindow({
             <button
               type="button"
               onClick={onBill}
-              className={`raised ${button}`}
+              className={`second ${button}`}
             >
               {words.onlyBill}
             </button>
@@ -582,7 +589,7 @@ function BillSheet({
         // A window inside the bill also closes, and React passes that on.
         if (event.target === event.currentTarget) onClose();
       }}
-      className="sheet fixed inset-x-0 top-10 bottom-0 m-0 h-auto max-h-none w-full max-w-none flex-col rounded-t-[18px] px-4 pt-[18px] pb-[max(20px,env(safe-area-inset-bottom))] text-ink backdrop:bg-black/40 open:flex lg:raised lg:static lg:flex lg:w-80 lg:shrink-0 lg:animate-none lg:rounded-2xl lg:p-[22px]"
+      className="sheet fixed inset-x-0 top-10 bottom-0 m-0 h-auto max-h-none w-full max-w-none flex-col rounded-t-[18px] px-4 pt-[18px] pb-[max(20px,env(safe-area-inset-bottom))] text-ink backdrop:bg-black/40 open:flex lg:card lg:static lg:flex lg:w-80 lg:shrink-0 lg:animate-none lg:rounded-2xl lg:p-[22px]"
     >
       <div className="mb-1.5 flex items-center justify-between">
         <h2 className="big text-[22px]">
@@ -632,10 +639,10 @@ function ItemCard({
           className="size-14 rounded-[11px] lg:size-[60px]"
         />
         <span className="max-w-full leading-[1.35]">
-          <span className="line-clamp-2 font-semibold break-words">
-            {item.name}
+          <span className="line-clamp-2 break-words">{item.name}</span>
+          <span className="mt-0.5 block text-[17px] font-semibold lg:text-[15px]">
+            {showPrice(words, item)}
           </span>
-          <span className="block text-muted">{showPrice(words, item)}</span>
           {item.isOut && (
             <span className="block text-[13px] font-semibold text-short">
               {words.soldOut}

@@ -9,6 +9,7 @@ import { shopDay } from '../lib/rules/shop-day';
 import { showDay } from '../lib/show-time';
 import { useLanguage, useWords } from '../lib/words';
 import type { Owing } from '../server/who-owes';
+import { Avatar } from './avatar';
 import { Icon } from './icon';
 import { Page } from './page';
 import { SearchField } from './search-field';
@@ -47,60 +48,73 @@ export function UdhaarPage({ owing }: { owing: Owing[] }) {
           {isReady ? words.udhaarEmpty : words.gettingShop}
         </p>
       ) : (
-        <div className="max-w-xl">
-          <p className="mb-4 text-muted">
-            {owes.length > 0
-              ? words.owedBy(money(total), owes.length)
-              : words.nobodyOwes}
-          </p>
-          <div className="flex">
-            <SearchField
-              label={words.searchCustomer}
-              value={find}
-              onChange={setFind}
-            />
+        <div className="split">
+          <div>
+            {owes.length > 0 ? (
+              <section className="lead mb-4 rounded-2xl p-5">
+                <h2 className="text-muted">{words.toCollect}</h2>
+                <p className="big mt-1 text-[40px] leading-tight">
+                  {money(total)}
+                </p>
+                <p className="mt-1 text-muted">
+                  {words.customers(owes.length)}
+                </p>
+              </section>
+            ) : (
+              <p className="mb-4 text-muted">{words.nobodyOwes}</p>
+            )}
+            <div className="flex">
+              <SearchField
+                label={words.searchCustomer}
+                value={find}
+                onChange={setFind}
+              />
+            </div>
           </div>
-          {shown.length === 0 && (
-            <p className="mt-4 text-muted">{words.noCustomer}</p>
-          )}
-          <ul className="mt-2">
-            {shown.map((customer) => {
-              const paidAt = lastPaid.get(customer.id);
-              return (
-                <li key={customer.id}>
-                  <Link
-                    href={`/shop/${id}/udhaar/${customer.id}`}
-                    className="quiet -mx-2 flex min-h-14 items-center gap-3 rounded-xl border-b border-line px-2 py-2.5"
-                  >
-                    <span className="min-w-0 flex-1 leading-[1.35]">
-                      <span className="block truncate font-semibold">
-                        {customer.name}
+          <div>
+            {shown.length === 0 && (
+              <p className="mt-4 text-muted">{words.noCustomer}</p>
+            )}
+            <ul className="rows max-lg:mt-3">
+              {shown.map((customer) => {
+                const paidAt = lastPaid.get(customer.id);
+                return (
+                  <li key={customer.id}>
+                    <Link
+                      href={`/shop/${id}/udhaar/${customer.id}`}
+                      className="quiet flex min-h-16 items-center gap-3 px-4 py-2.5"
+                    >
+                      <Avatar of="customer" name={customer.name} />
+                      <span className="min-w-0 flex-1 leading-[1.35]">
+                        <span className="block truncate font-semibold">
+                          {customer.name}
+                        </span>
+                        {customer.owesPaise > 0 && paidAt && (
+                          <span className="block text-[13px] text-muted">
+                            {words.lastPaid(
+                              showDay(shopDay(new Date(paidAt)), language),
+                            )}
+                          </span>
+                        )}
                       </span>
-                      {customer.owesPaise > 0 && paidAt && (
-                        <span className="block text-[13px] text-muted">
-                          {words.lastPaid(
-                            showDay(shopDay(new Date(paidAt)), language),
-                          )}
+                      {customer.owesPaise > 0 ? (
+                        <span className="shrink-0 font-semibold">
+                          {money(customer.owesPaise)}
+                        </span>
+                      ) : (
+                        <span className="shrink-0 text-muted">
+                          {owesText(words, customer.owesPaise)}
                         </span>
                       )}
-                    </span>
-                    {customer.owesPaise > 0 ? (
-                      <span className="shrink-0 font-semibold">
-                        {money(customer.owesPaise)}
+                      <span className="text-muted">
+                        <Icon name="right" size={18} />
                       </span>
-                    ) : (
-                      <span className="shrink-0 text-muted">
-                        {owesText(words, customer.owesPaise)}
-                      </span>
-                    )}
-                    <span className="text-muted">
-                      <Icon name="right" size={18} />
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       )}
     </Page>

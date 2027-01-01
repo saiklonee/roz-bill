@@ -103,10 +103,7 @@ export function BillLineForm({
         };
 
   return (
-    <li
-      className="raised rounded-2xl p-3.5"
-      aria-label={words.billLine(number)}
-    >
+    <li className="card rounded-2xl p-3.5" aria-label={words.billLine(number)}>
       <button
         type="button"
         onClick={() => setChoosing(true)}
@@ -155,7 +152,7 @@ export function BillLineForm({
                   label={words.unit}
                   choices={units.map((one) => ({
                     value: one,
-                    name: words.units[one],
+                    name: words.soldAs[one],
                   }))}
                   value={line.unit}
                   onChange={(next) => onChange({ unit: next })}
@@ -238,7 +235,7 @@ function ChooseItem({
         <button
           type="button"
           onClick={() => onChoose('new')}
-          className="raised flex h-12 items-center justify-center gap-2 rounded-xl font-semibold"
+          className="second flex h-12 items-center justify-center gap-2 rounded-xl font-semibold"
         >
           <Icon name="plus" />
           {words.isNewItem}

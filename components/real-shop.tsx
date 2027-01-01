@@ -44,6 +44,7 @@ function Frame({ shop, shops, children }: Omit<Shown, 'userId'>) {
         name: shop.name,
         isDemo: !!shop.isDemo,
         photo: photoUrl(shop.id, shop.photoId),
+        isOpen: state === 'open',
         note:
           state === 'unknown'
             ? words.kinds[shop.kind]

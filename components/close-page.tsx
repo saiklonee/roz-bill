@@ -78,7 +78,7 @@ export function ClosePage({
   const quiet = phones.filter((phone) => phone.letter !== letter);
   return (
     <Page title={words.closeShop} back={`/shop/${shop.id}/more`}>
-      <div className="max-w-md">
+      <div className="card max-w-md rounded-2xl p-4 lg:p-5">
         <p className="mb-4 text-muted">{showDay(shopDay, language, true)}</p>
         {quiet.length > 0 && (
           <div className="outlined mb-5 rounded-xl px-3.5 py-3">
@@ -96,7 +96,7 @@ export function ClosePage({
             <button
               type="button"
               onClick={() => void refresh()}
-              className="raised touch mt-4 rounded-xl px-4 py-3 font-semibold"
+              className="second touch mt-4 rounded-xl px-4 py-3 font-semibold"
             >
               {words.tryAgain}
             </button>

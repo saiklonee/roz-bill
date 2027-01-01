@@ -33,26 +33,32 @@ export function MorePage() {
     },
     { path: 'bill?practice=1', icon: 'tick', name: words.practiceBill },
   ];
+  // First what was sold and the cash, then the shop itself.
+  const money = person.role === 'owner' ? 3 : 1;
   const rowClass =
     'flex min-h-14 items-center gap-3 border-b border-line py-1.5 last:border-0';
   return (
     <Page title={words.pages.more}>
-      <div className="max-w-xl">
-        <div className="raised rounded-2xl px-4">
-          {links.map((link) => (
-            <Link
-              key={link.path}
-              href={`/shop/${id}/${link.path}`}
-              className={`${rowClass} font-semibold`}
-            >
-              <Icon name={link.icon} size={20} />
-              <span className="flex-1">{link.name}</span>
-              {link.path === 'more/bills' && <WaitingNote />}
-              <span className="text-muted">
-                <Icon name="right" size={16} />
-              </span>
-            </Link>
-          ))}
+      <div className="grid max-w-xl items-start gap-3 lg:max-w-none lg:grid-cols-2 lg:gap-5">
+        {[links.slice(0, money), links.slice(money)].map((part, index) => (
+          <div key={index} className="card rounded-2xl px-4">
+            {part.map((link) => (
+              <Link
+                key={link.path}
+                href={`/shop/${id}/${link.path}`}
+                className={`${rowClass} font-semibold`}
+              >
+                <IconBox name={link.icon} />
+                <span className="flex-1">{link.name}</span>
+                {link.path === 'more/bills' && <WaitingNote />}
+                <span className="text-muted">
+                  <Icon name="right" size={16} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        ))}
+        <div className="card rounded-2xl px-4">
           <ShutterLink className={`${rowClass} w-full font-semibold`} />
           <button
             onClick={() => setHasProblem(true)}
@@ -67,7 +73,7 @@ export function MorePage() {
           </div>
         </div>
         {isDemo ? (
-          <section className="raised mt-6 rounded-2xl p-4">
+          <section className="card rounded-2xl p-4">
             <h2 className="big text-lg">{words.demoNoteTitle}</h2>
             <p className="mt-1 text-muted">{words.demoNote}</p>
             <Link
@@ -78,12 +84,20 @@ export function MorePage() {
             </Link>
           </section>
         ) : (
-          <div className="mt-6">
+          <div>
             <LogOut className="leave" isBlocked={waiting.length > 0} />
           </div>
         )}
       </div>
       {hasProblem && <ProblemWindow onClose={() => setHasProblem(false)} />}
     </Page>
+  );
+}
+
+function IconBox({ name }: { name: IconName }) {
+  return (
+    <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-bg text-accent">
+      <Icon name={name} size={20} />
+    </span>
   );
 }

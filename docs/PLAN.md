@@ -168,7 +168,7 @@ All ids are UUIDs. All have `created_at`.
 | `shop_members` | `shop_id`, `user_id`, `role` (`owner`, `staff`), `name`, `language`, `removed_at` |
 | `invites` | `shop_id`, `token_hash`, `expires_at`, `used_at`. The link itself is never saved |
 | `devices` | `shop_id`, `user_id`, `letter`, `last_seen_at`. `unique (shop_id, letter)` |
-| `items` | `name`, `barcode`, `unit`, `price_paise`, `picture`, `colour`, `counts_stock`, `low_at`, `added_by_staff`, `archived_at`, `updated_at`. Barcode unique in one shop |
+| `items` | `name`, `barcode`, `category`, `unit`, `price_paise`, `picture`, `colour`, `counts_stock`, `low_at`, `added_by_staff`, `archived_at`, `updated_at`. Barcode unique in one shop |
 | `item_costs` | `item_id`, `cost_paise`. A table of its own, with a policy that needs `app.role = 'owner'` |
 | `customers` | `name`, `phone` |
 | `bills` | `number`, `device_id`, `made_by`, `sold_at`, `shop_day`, `subtotal_paise`, `discount_paise`, `round_off_paise`, `total_paise`, `customer_id`, `cancelled_at`, `cancelled_by`. `unique (shop_id, number)` |

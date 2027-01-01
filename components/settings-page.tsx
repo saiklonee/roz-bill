@@ -38,7 +38,7 @@ export function SettingsPage({
       title={settings ? words.settings : words.you}
       back={`/shop/${id}/more`}
     >
-      <div className="grid max-w-xl gap-5">
+      <div className="grid max-w-xl items-start gap-5 lg:max-w-none lg:grid-cols-2">
         {settings && <ShopForm settings={settings} />}
         <ProfileForm profile={profile} hasTitle={!!settings} />
         {settings && <ShopData />}
@@ -47,7 +47,7 @@ export function SettingsPage({
   );
 }
 
-const cardClass = 'raised grid gap-4 rounded-2xl p-4 lg:p-5';
+const cardClass = 'card grid gap-4 rounded-2xl p-4 lg:p-5';
 
 /** Loads the page again after saving: the name, photo and language are everywhere. */
 function useSave() {
@@ -70,7 +70,7 @@ function useSave() {
       </p>
       <button
         disabled={busy}
-        className="raised touch h-12 rounded-xl text-center font-semibold"
+        className="second touch h-12 rounded-xl text-center font-semibold"
       >
         {busy ? <Busy>{words.saving}</Busy> : words.save}
       </button>

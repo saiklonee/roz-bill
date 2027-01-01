@@ -42,8 +42,8 @@ export const viewport: Viewport = {
   // The page also fills the part next to the camera and the home bar.
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#e9ebea' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f1111' },
+    { media: '(prefers-color-scheme: light)', color: '#eceff3' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f1114' },
   ],
 };
 

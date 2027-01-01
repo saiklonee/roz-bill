@@ -22,6 +22,8 @@ export interface ShopView {
   name: string;
   /** The small text under the name, such as "Open since 7:12 am". */
   note: string;
+  /** A green dot next to the note. */
+  isOpen?: boolean;
   /** The address of the logo or photo. */
   photo?: string;
   person: { name: string; role: 'owner' | 'staff'; photo?: string };
@@ -99,7 +101,7 @@ function Tabs() {
   return (
     <nav
       aria-label={words.mainMenu}
-      className="flex border-t border-line bg-canvas px-2 pt-1.5 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden"
+      className="flex border-t border-line bg-panel px-2 pt-1.5 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden"
     >
       {usePages().map((page) => (
         <Link
@@ -108,7 +110,11 @@ function Tabs() {
           aria-current={page.current}
           className={`flex h-[54px] flex-1 flex-col items-center justify-center gap-1 text-[13px] ${page.current ? 'font-semibold text-accent' : 'text-muted'}`}
         >
-          <Icon name={page.key} size={22} />
+          <span
+            className={`rounded-full px-4 py-0.5 ${page.current ? 'bg-accent-bg' : ''}`}
+          >
+            <Icon name={page.key} size={22} />
+          </span>
           {page.name}
         </Link>
       ))}
@@ -138,11 +144,9 @@ function Sidebar() {
             href={page.href}
             aria-current={page.current}
             title={page.name}
-            className={`${rowClass} ${page.current ? 'raised font-semibold' : 'quiet text-muted'}`}
+            className={`${rowClass} ${page.current ? 'bg-accent-bg font-semibold text-accent' : 'quiet text-muted'}`}
           >
-            <span className={page.current && 'text-accent'}>
-              <Icon name={page.key} />
-            </span>
+            <Icon name={page.key} />
             <span className="flex-1 small:sr-only">{page.name}</span>
           </Link>
         ))}
@@ -237,8 +241,11 @@ export function ShopSwitcher({ plain = false }: { plain?: boolean }) {
       <Avatar of="shop" name={shop.name} photo={shop.photo} />
       <span className="min-w-0 flex-1 leading-[1.3] small:sr-only">
         <span className="block truncate font-semibold">{shop.name}</span>
-        <span className="block truncate text-[13px] text-muted">
-          {shop.note}
+        <span className="flex items-center gap-1.5 text-[13px] text-muted">
+          {shop.isOpen && (
+            <span className="size-2 shrink-0 rounded-full bg-good" />
+          )}
+          <span className="truncate">{shop.note}</span>
         </span>
       </span>
     </>

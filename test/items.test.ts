@@ -33,6 +33,7 @@ const soap = (changes: Partial<ItemForm> = {}): ItemForm => ({
   picture: 'soap',
   colour: 'own',
   photoId: null,
+  category: null,
   countsStock: true,
   lowAt: 5,
   startStock: 12,
@@ -42,7 +43,7 @@ const soap = (changes: Partial<ItemForm> = {}): ItemForm => ({
 test('saving a new item twice makes one item with its stock once', async () => {
   const item = soap();
   await saveItem(ownerA, item);
-  await saveItem(ownerA, { ...item, pricePaise: 4000 });
+  await saveItem(ownerA, { ...item, pricePaise: 4000, category: 'Soap' });
   const saved = await findItem(ownerA, item.id);
   expect(saved!.item).toMatchObject({ pricePaise: 4000, left: 12 });
   expect(saved!.changes).toHaveLength(1);

@@ -46,7 +46,7 @@ export function JoinPage({
         <p className="mt-3 text-muted">{words.linkOver}</p>
         <Link
           href="/"
-          className="raised touch mt-6 block rounded-xl p-3 text-center font-semibold"
+          className="second touch mt-6 block rounded-xl p-3 text-center font-semibold"
         >
           {words.toStart}
         </Link>

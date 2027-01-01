@@ -59,7 +59,7 @@ export function QuantityWindow({
               key={size}
               type="button"
               onClick={() => onChoose(size)}
-              className="raised touch rounded-xl px-1 py-2.5 text-center font-semibold"
+              className="second touch rounded-xl px-1 py-2.5 text-center font-semibold"
             >
               {showQuantity(size, item.unit)}
               <span className="block text-[13px] font-normal text-muted">

@@ -157,6 +157,7 @@ async function addLine(
       picture: 'box',
       colour: 'own',
       photoId: null,
+      category: null,
       countsStock: true,
       lowAt: null,
       startStock: 0,

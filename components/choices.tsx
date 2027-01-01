@@ -23,7 +23,7 @@ export function Choices<Value extends string | number>({
         {choices.map((choice) => (
           <label
             key={choice.value}
-            className="raised touch relative flex h-10 cursor-pointer items-center gap-2 rounded-xl px-3 text-muted has-checked:text-ink has-checked:outline-2 has-checked:outline-accent has-focus-visible:outline-2 has-focus-visible:outline-ink"
+            className="chip touch relative flex h-10 cursor-pointer items-center gap-2 rounded-xl px-3 has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-ink"
           >
             <input
               type="radio"

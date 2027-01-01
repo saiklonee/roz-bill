@@ -39,15 +39,18 @@ Defined once as CSS variables. Use only the names.
 
 | Name | Dark | Light | Use |
 |---|---|---|---|
-| `--canvas` | `#0f1111` | `#e9ebea` | Page background, sidebar |
-| `--panel` | `#171919` | `#fafbfa` | The large rounded area |
-| `--float` | `#1d2020` | `#ffffff` | The bill, windows, menus |
-| `--well` | `#111313` | `#ffffff` | Text fields |
-| `--col` | white at 4.5% | `rgb(16 28 25)` at 4.5% | Back of a tab group, hover |
-| `--line` | white at 8.5% | `rgb(16 28 25)` at 11% | Thin borders |
-| `--ink` | `#f1f4f3` | `#151a19` | Main text |
-| `--muted` | `#a0aaa7` | `#56615e` | Second text |
+| `--canvas` | `#0f1114` | `#eceff3` | Page background, sidebar |
+| `--panel` | `#16191d` | `#f9fafc` | The large rounded area, the tabs |
+| `--float` | `#1d2126` | `#ffffff` | The bill, windows, menus |
+| `--well` | `#111317` | `#ffffff` | Text fields |
+| `--col` | white at 5% | `rgb(18 28 45)` at 5% | Back of a tab group, hover |
+| `--line` | white at 9% | `rgb(18 28 45)` at 11% | Thin borders |
+| `--ink` | `#f0f3f7` | `#141a22` | Main text |
+| `--muted` | `#a0a9b5` | `#545f6d` | Second text |
 | `--accent` | `#8bb8ff` | `#0b55c4` | Selected, focus |
+| `--accent-bg` | `#22314a` | `#e3ecfb` | Behind what is chosen, second buttons, icon boxes |
+| `--lead` | `#14315f` | `#0c3c86` | The panel with the one number that matters |
+| `--good` | `#7fd3a4` | `#17663f` | Money that came in, a drawer that is exactly right, an open shop |
 | `--short` | `#f7ab4a` | `#8f4700` | Cash or stock is short, and nothing else |
 | `--leave` | `#ffa59e` | `#a8201a` | "Log out", and nothing else |
 | `--short-bg` | `#f7ab4a` at 13% | `#ffeccf` | Behind text about something short |
@@ -59,6 +62,22 @@ Defined once as CSS variables. Use only the names.
 - Udhaar is not orange. It is normal business, so it uses `--ink`.
 - "3 waiting" (bills not sent yet) is `--muted` with an icon. It is not a problem.
 - The shutter is grey metal made with CSS, in both themes. The board above it is `#0e61db` with cream letters `#fff4d6`.
+
+### What stands out
+
+Not everything may look the same. Each thing has one look, from strong to quiet:
+
+| Class | Look | For |
+|---|---|---|
+| `lead` | Dark blue panel, white number | The one number of a page: sales today, udhaar to collect, what a customer owes. At most one per page |
+| `go` | Blue button | The main action |
+| `second` | Light blue button | Every other action |
+| `chip` | Outline, light blue when chosen | Choose one of a few |
+| `card` | White, thin line | A form or a group. It cannot be pressed |
+| `rows` | White card with lines | A list |
+| `raised` | Like a key | Item cards on the bill, ways to pay, the theme switch |
+
+On a computer a page with a summary and a list puts them next to each other (`split`).
 
 ## Text
 
@@ -125,7 +144,8 @@ On a phone the button at the bottom says "3 items, ₹68" and opens the bill.
 **Bill done.** A tick, the amount, "Send on WhatsApp" and "New bill". It works without a click too: tapping an
 item starts the next bill.
 
-**Items.** A list with picture, name, price and stock. The tabs are All and Low stock. "4 left" is orange when low.
+**Items.** A list with picture, name, price and stock. The chips are All, Low stock, Loose and each category in use.
+  "Loose" is everything sold by kilo or litre. A new bill has the same chips without Low stock. "4 left" is orange when low.
 Main button: "Add item". Second button: "Photo of supplier bill".
 
 **Check the bill.** One card for each line of the supplier bill: the item, and under it quantity, cost of 1 and amount.
@@ -140,6 +160,9 @@ balance, "Payment received", "Send reminder" and the list of changes.
 **Close shop.** Step 1, count the cash. The expected amount is hidden until the count is entered, so that nobody
 types the expected number. Step 2, the shutter comes down with the day on it: sales, profit, expected, counted,
 the difference, best sellers. "₹50 short" is orange. "₹20 extra" is not.
+
+**Login.** The picture of a shop (`public/shop.webp`) fills the screen and the login card is at the right. On a phone the
+picture is above the card.
 
 ## Item tiles
 
@@ -164,7 +187,7 @@ logos or product photos.
 ## Please avoid
 
 - A second accent colour (the three buttons above are the only exception), purple, gradients on backgrounds, glowing edges, glass effects
-- Large number tiles across the top of a page
+- More than one `lead` panel on a page, or a row of number tiles
 - Emojis, capital letters for labels, text below 13px
 - Charts, except the one thin bar on Today
 - Shutter or signboard decoration on the working screens

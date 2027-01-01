@@ -9,13 +9,15 @@ export default async function Page({
 }: PageProps<'/shop/[shopId]/more/bills'>) {
   const { shopId } = await params;
   const member = await requireMember(shopId);
-  const before = z.iso.datetime().safeParse((await searchParams).before);
+  const search = await searchParams;
+  const before = z.iso.datetime().safeParse(search.before);
   const bills = await listBills(member, {
     before: before.success ? new Date(before.data) : undefined,
   });
   return (
     <BillsPage
       bills={bills}
+      openId={typeof search.open === 'string' ? search.open : undefined}
       isNewest={!before.success}
       older={bills.length === billsPerPage ? bills.at(-1)?.soldAt : undefined}
     />

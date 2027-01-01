@@ -7,7 +7,7 @@ import { deletePicture } from './pictures.ts';
 /** The stock of an item is the sum of its changes. Staff get no cost: the database hides it. */
 const selectItems = `
   select i.id, i.name, i.barcode, i.unit, i.price_paise as "pricePaise", i.picture, i.colour,
-    i.photo_id as "photoId", i.counts_stock as "countsStock", i.low_at as "lowAt",
+    i.photo_id as "photoId", i.category, i.counts_stock as "countsStock", i.low_at as "lowAt",
     i.added_by_staff as "addedByStaff", c.cost_paise as "costPaise",
     coalesce((select sum(m.quantity) from stock_movements m
       where m.shop_id = i.shop_id and m.item_id = i.id), 0) as left
@@ -77,12 +77,12 @@ export async function writeItem(
   // The unit never changes: the stock and the price are counted in it.
   await client.query(
     `insert into items (id, shop_id, name, barcode, unit, price_paise, picture, colour,
-       photo_id, counts_stock, low_at)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       photo_id, counts_stock, low_at, category)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
      on conflict (id) do update set name = excluded.name, barcode = excluded.barcode,
        price_paise = excluded.price_paise, picture = excluded.picture, colour = excluded.colour,
        photo_id = excluded.photo_id, counts_stock = excluded.counts_stock,
-       low_at = excluded.low_at, added_by_staff = false, updated_at = now()`,
+       low_at = excluded.low_at, category = excluded.category, added_by_staff = false, updated_at = now()`,
     [
       item.id,
       member.shopId,
@@ -95,6 +95,7 @@ export async function writeItem(
       item.photoId,
       item.countsStock,
       item.lowAt,
+      item.category,
     ],
   );
   if (item.costPaise === null) {

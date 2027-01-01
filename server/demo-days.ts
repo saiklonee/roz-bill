@@ -1,4 +1,4 @@
-import { commonItems } from '../lib/common-items.ts';
+import { categories, commonItems } from '../lib/common-items.ts';
 import { billTotals } from '../lib/rules/bill-totals.ts';
 import { expectedCash } from '../lib/rules/expected-cash.ts';
 import { lineAmount } from '../lib/rules/money.ts';
@@ -112,6 +112,7 @@ export function demoDays(
           unit,
           price_paise: price * 100,
           picture,
+          category: categories[common.category][shop.language],
           low_at: unit === 'piece' ? 8 : 5000,
         },
         firstDay,

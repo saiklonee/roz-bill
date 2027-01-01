@@ -19,6 +19,7 @@ const item = (
   colour: 'own',
   barcode: null,
   photoId: null,
+  category: null,
   sold: 0,
   isOut: false,
 });

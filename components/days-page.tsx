@@ -27,12 +27,12 @@ export function DaysPage({ days }: { days: DayLine[] }) {
     <Page title={words.dayReports} back={more}>
       <div className="max-w-xl">
         {days.length === 0 && <p className="text-muted">{words.noDays}</p>}
-        <ul>
+        <ul className="rows">
           {days.map((day) => (
             <li key={day.shopDay}>
               <Link
                 href={`${more}/days/${day.shopDay}`}
-                className="quiet -mx-2 flex min-h-16 items-center gap-3 rounded-xl border-b border-line px-2 py-2.5"
+                className="quiet flex min-h-16 items-center gap-3 px-4 py-2.5"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">
@@ -78,17 +78,17 @@ export function DayPage({ day }: { day: DayView }) {
       back={`${base}/more/days`}
     >
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
-        <div className="flex min-w-0 flex-1 flex-col gap-[30px]">
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
           <Sales day={day} />
           <BestSellers day={day} />
-          <LatestBills day={day} />
+          <LatestBills day={day} isPast />
         </div>
         <div className="flex flex-col gap-3 lg:w-[300px] lg:shrink-0">
           <Card title={day.count ? words.counted : words.notCountedShort}>
             {day.count && <Counted count={day.count} />}
             <Link
               href={`${base}/close?day=${day.shopDay}`}
-              className="raised touch mt-4 block rounded-xl p-3 text-center font-semibold"
+              className="second touch mt-4 block rounded-xl p-3 text-center font-semibold"
             >
               {day.count ? words.countAgain : words.countNow}
             </Link>

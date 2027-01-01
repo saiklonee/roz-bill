@@ -31,7 +31,7 @@ test('search finds an item, and says when there is none', async ({ page }) => {
   await page.goto(`${await openDemo(page)}/bill`);
   await page.getByLabel('Find an item').fill('dal');
   await expect(page.getByRole('button', { name: /^Toor dal/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Milk/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Milk 500/ })).toHaveCount(0);
   await page.getByLabel('Find an item').fill('zzz');
   await expect(page.getByText('No item with that name.')).toBeVisible();
 });

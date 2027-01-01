@@ -18,6 +18,8 @@ export interface Item {
   picture: ItemPicture;
   colour: ItemColour;
   photoId: string | null;
+  /** The owner's own word, such as "Snacks". */
+  category: string | null;
 }
 
 /** An item as the owner sees it. */
@@ -40,6 +42,7 @@ export const itemPaise = z.int().min(0).max(10_000_000);
 export const itemQuantity = z.int().min(0).max(100_000_000);
 
 export const itemName = z.string().trim().min(1).max(80);
+export const itemCategory = z.string().trim().min(1).max(30);
 export const barcode = z.string().regex(/^[0-9A-Za-z .+/$%-]{1,60}$/);
 
 /** What the form sends. The browser and the server both check with this. */
@@ -53,6 +56,7 @@ export const itemSchema = z.object({
   picture: z.enum(itemPictures),
   colour: z.enum(itemColourNames),
   photoId: z.uuid().nullable(),
+  category: itemCategory.nullable(),
   countsStock: z.boolean(),
   lowAt: itemQuantity.nullable(),
   /** Only for a new item. After that, stock changes by adding to a list. */
