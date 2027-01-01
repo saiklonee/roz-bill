@@ -1,13 +1,39 @@
-# RozBill
+<p align="center">
+  <img src="app/icon.svg" alt="" width="96" height="96">
+</p>
 
-Billing, stock and the udhaar book for small Indian shops, on the phone they already have:
-**[roz-bill.vercel.app](https://roz-bill.vercel.app)**. Tap "Try demo shop" for a full shop of your own, without a login.
+<h1 align="center">RozBill</h1>
 
-![The page Today on a computer and on a phone](docs/pictures/today.png)
+<p align="center">
+  <em>Shutter uthao, dukaan chalao.</em><br>
+  Billing, stock and the udhaar book for small Indian shops, on the phone they already have.
+</p>
 
-_Shutter uthao, dukaan chalao._
+<p align="center">
+  <a href="https://roz-bill.vercel.app"><strong>Open RozBill</strong></a> ·
+  <a href="https://roz-bill.vercel.app/demo">Try a demo shop</a> ·
+  <a href="docs/PLAN.md">The plan</a> ·
+  <a href="docs/DESIGN.md">The design</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/saiklonee/roz-bill/actions/workflows/check.yml"><img src="https://github.com/saiklonee/roz-bill/actions/workflows/check.yml/badge.svg" alt="Tests"></a>
+</p>
+
+![The page Today on a computer and on a phone](docs/pictures/today.webp)
+
+## Why
+
+A kirana shop makes many small sales a day. The bills are on paper, the udhaar is in a notebook, and at night nobody
+knows why the drawer is ₹50 short. RozBill puts all of that on one phone, in English or Hindi, and it does not stop
+when the internet does.
+
+**Try it:** the [demo shop](https://roz-bill.vercel.app/demo) needs no login. Every visitor gets a shop of their own with 30 days of
+bills. Change whatever you like, it is deleted after 24 hours.
 
 ## What it does
+
+![A bill, the payment, the items and the udhaar book on a phone](docs/pictures/phone.webp)
 
 - **Bills** in a few taps or with the camera as a barcode scanner, paid with cash, UPI or udhaar. The bill goes out on WhatsApp.
 - **Works without internet.** Bills are saved on the phone and sent later, and the app says how many are waiting.
@@ -21,6 +47,18 @@ _Shutter uthao, dukaan chalao._
 - The owner can download everything as CSV files, and delete the shop.
 
 Udhaar is what a customer takes now and pays later. The app makes bills, not tax invoices: it does not do GST.
+
+## Built with
+
+| For              | What                                                              |
+| ---------------- | ----------------------------------------------------------------- |
+| Pages and API    | Next.js 16, React 19, TypeScript, Tailwind CSS 4                  |
+| Database         | PostgreSQL on Neon, with row-level security and plain SQL         |
+| Without internet | A service worker, and IndexedDB through Dexie                     |
+| Login            | Google, through Better Auth                                       |
+| Photos of bills  | Claude Haiku 5.5, and zod to check what it answers                |
+| Tests            | Vitest with a real PostgreSQL, and Playwright at two screen sizes |
+| Online           | Vercel. Everything except the photos runs on free plans           |
 
 ## How it fits together
 
@@ -54,35 +92,49 @@ flowchart LR
 
 ## The hard problems
 
-<!--
-  I write this part in my own words. For each one: what goes wrong without it, what I did, and what it costs.
-
-  Shops: every table has shop_id and row-level security (db/migrations). The app logs in as rozbill_app, which can not
-  go around it. asMember in server/db.ts says who is asking. Costs are in tables of their own, for the owner only.
-  Cost: the shop is set in every transaction, and the planner guesses badly for new shops (billsOfDay in server/days.ts).
-
-  Offline: ids and bill numbers are made on the phone (lib/phone). The table operations remembers every id, so sending
-  twice changes nothing. Cost: the phone can show old stock, and two phones can sell the last item.
-
-  Stock: a list of changes that is added up, never a total. Cost: adding up is more work than reading a number, and
-  stock can go below zero. Then the owner is told.
-
-  Photo to stock: the model can be sure and wrong. fieldsToCheck in lib/rules/bill-checks.ts does the sums again: quantity ×
-  cost must be the amount, and the lines must be the total. Only confirmSupplierBill in server/supplier-bills.ts writes stock.
-  Cost: a wrong name breaks no sum, so a person still has to look.
--->
-
 ### Many shops in one database
 
-_To be written._
+**What goes wrong:** one forgotten `where shop_id = ...`, and a shop sees the sales of another.
+
+**What I did:** every table has a `shop_id`, and PostgreSQL itself refuses rows of another shop with row-level security
+([db/migrations](db/migrations)). The app logs in as a role that cannot switch this off. Each request says in its
+transaction which shop and which person is asking ([server/db.ts](server/db.ts)). Cost prices are in tables of their own that only
+the owner can read, so staff do not get them from the server at all.
+
+**What it costs:** the shop must be set in every transaction. PostgreSQL also guesses badly for a shop that is new: one
+report took 17 seconds until I asked for the bills of the day first ([server/days.ts](server/days.ts)).
 
 ### Selling without internet
 
-_To be written._
+**What goes wrong:** the internet stops in the middle of a sale. The phone sends the bill again, and now there are two.
+
+**What I did:** a bill gets its id and its number on the phone, before anything is sent ([lib/phone](lib/phone)). Each phone has a letter
+of its own, so A-12 and B-12 are never the same bill. The server remembers every id. The same bill sent ten times is saved
+once, and a bill, its stock, its payment and its udhaar are saved together or not at all. A bill that is not sent yet is
+never deleted, and the app says how many are waiting.
+
+**What it costs:** the phone can show old stock, and two phones can both sell the last packet.
 
 ### Stock that is always right
 
-_To be written._
+**What goes wrong:** two people change the number 10 at the same moment, and one change is lost. Later nobody can say why
+the number is wrong.
+
+**What I did:** nobody types over a number. Stock is a list of changes, such as "sold 2", "supplier brought 24" and "counted, 1
+less", and the app adds them up. Udhaar works the same way. Each change says when it happened and which bill it belongs to.
+
+**What it costs:** adding up is more work than reading one number, and stock can go below zero when something was sold
+that was never entered. The app then tells the owner, and does not stop the sale.
+
+### A photo that becomes stock
+
+**What goes wrong:** the model reads 24 as 21 and is sure about it.
+
+**What I did:** the app does not trust how sure the model is. It does the sums again: quantity × cost must be the amount, and all lines
+must be the total ([lib/rules/bill-checks.ts](lib/rules/bill-checks.ts)). What does not fit is marked, and nothing reaches the
+stock until the owner confirms.
+
+**What it costs:** a wrongly read name breaks no sum, so a person still has to look at every line.
 
 ## Run it
 
@@ -142,7 +194,8 @@ only the tests of the rules and the database.
 
 I decided what to build, for whom, and the rules that must never break: they are in [CLAUDE.md](CLAUDE.md),
 [the plan](docs/PLAN.md) and [the design guide](docs/DESIGN.md). Claude Code wrote most of the code and the tests from
-them, one stage at a time, and I approved each stage before the next one began.
+them, one stage at a time, and I approved each stage before the next one began. It also helped to write this page. The
+picture on the first page was made with an image model.
 
 In the app itself, Claude Haiku 5.5 reads photos of supplier bills. It only suggests: a person checks every line before
 the stock changes. `npm run measure-ai -- "a folder of bills"` counts how many fields it reads right. It was **not measured

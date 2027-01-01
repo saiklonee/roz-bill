@@ -237,7 +237,7 @@
     }
   }
 
-  /* A real shop shutter: grey metal in both themes. Only on welcome, open and close. */
+  /* A real shop shutter: grey metal in both themes. Only on open and close. */
   .shutter {
     background:
       linear-gradient(

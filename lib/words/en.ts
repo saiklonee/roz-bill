@@ -182,9 +182,8 @@ export const en = {
   tagline: 'Shutter uthao, dukaan chalao.',
   startMyShop: 'Start my shop',
   tryDemo: 'Try demo shop',
-  logIn: 'Log in',
-  loginTitle: 'Your shop, on every phone you use',
-  loginText: 'RozBill only asks Google for your name and email.',
+  loginText:
+    'Start your shop or log in. RozBill only asks Google for your name and email.',
   continueWithGoogle: 'Continue with Google',
   opening: 'Opening',
   demoTitle: 'Your own demo shop',

@@ -24,7 +24,7 @@ Build this in stages, in order. Stop after each one and wait for an OK.
 ## The flow
 
 **First day**
-1. Welcome: a closed shutter, with "Start my shop", "Try demo shop" and "Log in".
+1. Welcome and login on one page: a picture of a shop, "Continue with Google" and "Try demo shop".
 2. Continue with Google.
 3. English or Hindi.
 4. Shop name, kind of shop, phone number, UPI ID (optional). "Create shop".

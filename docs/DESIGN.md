@@ -29,7 +29,7 @@ A tool someone uses 200 times a day, with one hand, while a customer waits. Quie
 **Two special ideas, and no more:**
 1. **Item tiles.** Every item has a small drawn picture on a light tile, as a lot has its garment in TrackYourLot.
    People find the item by its picture before they read its name.
-2. **The shutter.** The welcome, open and close screens show a real shop shutter with the shop's name painted
+2. **The shutter.** The open and close screens show a real shop shutter with the shop's name painted
    above it. The owner slides it up in the morning and down at night. Nowhere else in the app has shutters,
    metal or painted letters.
 
@@ -55,6 +55,8 @@ Defined once as CSS variables. Use only the names.
 | `--leave` | `#ffa59e` | `#a8201a` | "Log out", and nothing else |
 | `--short-bg` | `#f7ab4a` at 13% | `#ffeccf` | Behind text about something short |
 
+- The logo is a white bill with a torn edge and a ₹ on a blue tile. It is the same in both themes, and its small orange and
+  green dots are part of the drawing. `components/logo.tsx` and `app/icon.svg` have the same drawing.
 - Three buttons have their own colour, and nothing else uses it: everything that opens WhatsApp is WhatsApp green `#25d366` with dark
   text and its logo, the Google login is white or black with the four-colour G as Google asks, and "Log out" is red (`--leave`).
 - The main button is blue, `#1f6fe5` to `#0e61db`, once per screen.
@@ -116,7 +118,9 @@ On a computer a page with a summary and a list puts them next to each other (`sp
 
 ## Screens
 
-**Welcome.** The closed shutter. On it: "Start my shop" (main button), "Try demo shop", and "Log in".
+**First page.** One page for everyone who is not logged in. The picture of a shop (`public/shop-wide.avif`, `shop-phone.avif`) fills the screen and
+a large card is at the right. On a phone the picture is above the card. In the card, in the middle: the large logo, the
+tagline, "Continue with Google" (starts a shop or logs in) and "Try demo shop".
 
 **Sign up.** One question per screen, a thin progress line, and always a way back. Large buttons, few words.
 
@@ -160,9 +164,6 @@ balance, "Payment received", "Send reminder" and the list of changes.
 **Close shop.** Step 1, count the cash. The expected amount is hidden until the count is entered, so that nobody
 types the expected number. Step 2, the shutter comes down with the day on it: sales, profit, expected, counted,
 the difference, best sellers. "₹50 short" is orange. "₹20 extra" is not.
-
-**Login.** The picture of a shop (`public/shop.webp`) fills the screen and the login card is at the right. On a phone the
-picture is above the card.
 
 ## Item tiles
 

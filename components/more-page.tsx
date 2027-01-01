@@ -77,7 +77,7 @@ export function MorePage() {
             <h2 className="big text-lg">{words.demoNoteTitle}</h2>
             <p className="mt-1 text-muted">{words.demoNote}</p>
             <Link
-              href="/login"
+              href="/"
               className="go touch mt-4 block rounded-xl p-3 text-center font-semibold"
             >
               {words.startMyShop}

@@ -20,7 +20,7 @@ export const getPerson = cache(async () => {
 });
 
 export async function requirePerson() {
-  return (await getPerson()) ?? redirect('/login');
+  return (await getPerson()) ?? redirect('/');
 }
 
 /** Someone with a Google login. A visitor of the demo has none, and can not start a real shop. */
@@ -30,7 +30,7 @@ export async function getAccount() {
 }
 
 export async function requireAccount() {
-  return (await getAccount()) ?? redirect('/login');
+  return (await getAccount()) ?? redirect('/');
 }
 
 /** Nobody taps this often in a minute. A program does. */

@@ -74,9 +74,9 @@ test('the shop of someone else is "not found"', async ({ page }) => {
 
 test('without a login, a shop asks for one', async ({ page }) => {
   await page.goto(`/shop/${shopA.shop}`);
-  await expect(page).toHaveURL('/login');
+  await expect(page).toHaveURL('/');
   await page.goto('/start');
-  await expect(page).toHaveURL('/login');
+  await expect(page).toHaveURL('/');
 });
 
 test('staff land on the bill page, not on sales and profit', async ({
@@ -104,17 +104,19 @@ test('logging out ends the login', async ({ page }) => {
   await logInAs(page, id);
   await page.goto('/start');
   await page.getByRole('button', { name: 'Log out' }).click();
-  await expect(page.getByRole('link', { name: 'Start my shop' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Continue with Google' }),
+  ).toBeVisible();
   await page.goto('/start');
-  await expect(page).toHaveURL('/login');
+  await expect(page).toHaveURL('/');
 });
 
 test('the login asks Google only for name and email', async ({ page }) => {
   await page.route('https://accounts.google.com/**', (route) =>
     route.fulfill({ body: 'Google' }),
   );
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Start my shop' }).click();
+  // The old address of the login still works.
+  await page.goto('/login');
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await page.waitForURL('https://accounts.google.com/**');
   const asked = new URL(page.url()).searchParams;

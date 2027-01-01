@@ -53,11 +53,11 @@ test('two visitors do not see each other', async ({ page, browser }) => {
 test('a visitor needs a login for a real shop', async ({ page }) => {
   const shop = await openDemo(page);
   await page.goto('/start');
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL('/');
   await page.goto(`${shop}/more`);
   await page.getByRole('main').getByText('Start my shop').click();
-  await expect(page).toHaveURL(/\/login$/);
-  // The front page is the welcome page, not the demo shop.
+  await expect(page).toHaveURL('/');
+  // The front page is the login page, not the demo shop.
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Try demo shop' })).toBeVisible();
 });
@@ -103,7 +103,7 @@ test('the owner downloads everything and deletes the shop', async ({
     ]),
   ).toEqual([0, 0]);
   await page.goto(shop);
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL('/');
 });
 
 test('nobody makes demo logins without the demo page', async ({ request }) => {

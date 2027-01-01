@@ -167,9 +167,8 @@ export const hi: Words = {
   tagline: 'शटर उठाओ, दुकान चलाओ।',
   startMyShop: 'मेरी दुकान शुरू करें',
   tryDemo: 'नमूना दुकान देखें',
-  logIn: 'लॉग इन करें',
-  loginTitle: 'आपकी दुकान, आपके हर फ़ोन पर',
-  loginText: 'RozBill Google से सिर्फ़ आपका नाम और ईमेल लेता है।',
+  loginText:
+    'दुकान शुरू करें या लॉग इन करें। RozBill Google से सिर्फ़ आपका नाम और ईमेल लेता है।',
   continueWithGoogle: 'Google से आगे बढ़ें',
   opening: 'खुल रहा है',
   demoTitle: 'आपकी अपनी डेमो दुकान',
