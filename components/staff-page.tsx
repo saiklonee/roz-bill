@@ -7,7 +7,6 @@ import {
   removeStaffAction,
   setStaffDiscountAction,
 } from '../app/shop/[shopId]/actions';
-import { whatsAppAddress } from '../lib/bill-message';
 import { photoUrl } from '../lib/photo';
 import { showDayAndTime } from '../lib/show-time';
 import { useLanguage, useWords } from '../lib/words';
@@ -19,6 +18,7 @@ import { Modal } from './modal';
 import { Page } from './page';
 import { useShop } from './shop-frame';
 import { toast } from './toast';
+import { WhatsAppLink } from './whatsapp-link';
 
 const cardClass = 'raised grid gap-4 rounded-2xl p-4 lg:p-5';
 
@@ -152,14 +152,9 @@ function Invite({ until }: { until: string | null }) {
       {link ? (
         <>
           <p className="outlined rounded-xl p-3.5 break-all">{link}</p>
-          <a
-            href={whatsAppAddress(words.message.invite(name, link))}
-            target="_blank"
-            rel="noreferrer"
-            className="go touch rounded-xl p-3 text-center font-semibold"
-          >
+          <WhatsAppLink text={words.message.invite(name, link)}>
             {words.openWhatsApp}
-          </a>
+          </WhatsAppLink>
           <button
             onClick={copy}
             className="raised touch rounded-xl p-3 text-center font-semibold"

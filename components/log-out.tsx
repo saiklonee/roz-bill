@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { forgetShop } from '../lib/phone/app-copy';
 import { login } from '../lib/login';
 import { useWords } from '../lib/words';
+import { Icon } from './icon';
 import { toast } from './toast';
 
 export function LogOut({
@@ -30,8 +31,9 @@ export function LogOut({
   return (
     <button
       onClick={logOut}
-      className={`touch rounded-xl px-4 py-3 text-center font-semibold ${className}`}
+      className={`touch flex items-center justify-center gap-2.5 rounded-xl px-4 py-3 font-semibold text-leave ${className}`}
     >
+      <Icon name="leave" />
       {words.logOut}
     </button>
   );

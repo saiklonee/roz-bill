@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { whatsAppAddress } from '../lib/bill-message';
 import { cleanPhone, newShopSchema } from '../lib/new-shop';
 import type { Customer } from '../lib/phone/copy';
 import { useTill } from '../lib/phone/till';
@@ -10,6 +9,7 @@ import { useWords } from '../lib/words';
 import { Field } from './field';
 import { Modal } from './modal';
 import { useShop } from './shop-frame';
+import { WhatsAppLink } from './whatsapp-link';
 
 /** The text to read first. WhatsApp opens with it, and the person sends it there. */
 export function ReminderWindow({
@@ -63,14 +63,9 @@ export function ReminderWindow({
           <p className="mt-3 text-muted">
             {words.reminderHelp(customer.phone)}
           </p>
-          <a
-            href={whatsAppAddress(text, customer.phone)}
-            target="_blank"
-            rel="noreferrer"
-            className="go touch mt-5 block rounded-xl p-3.5 text-center font-semibold"
-          >
+          <WhatsAppLink text={text} phone={customer.phone} className="mt-5">
             {words.openWhatsApp}
-          </a>
+          </WhatsAppLink>
         </>
       ) : (
         <form onSubmit={addPhone} noValidate>

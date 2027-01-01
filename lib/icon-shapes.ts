@@ -31,6 +31,7 @@ export const iconShapes = {
   message: 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5',
   person:
     'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8',
+  leave: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
 } as const;
 
 export type IconName = keyof typeof iconShapes;

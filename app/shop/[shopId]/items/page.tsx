@@ -1,10 +1,13 @@
 import { ItemsPage } from '../../../../components/items-page';
 import { listItems } from '../../../../server/items';
-import { requireOwner } from '../../../../server/person';
+import { requireOwner, requireShop } from '../../../../server/person';
+import { canReadBills } from '../../../../server/read-bill';
 
 export default async function Page({
   params,
 }: PageProps<'/shop/[shopId]/items'>) {
   const { shopId } = await params;
-  return <ItemsPage items={await listItems(await requireOwner(shopId))} />;
+  const items = await listItems(await requireOwner(shopId));
+  const { isDemo } = await requireShop(shopId);
+  return <ItemsPage items={items} hasPhotos={isDemo || canReadBills()} />;
 }

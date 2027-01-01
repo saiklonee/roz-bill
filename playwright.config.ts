@@ -12,6 +12,9 @@ const env = {
   BETTER_AUTH_URL: baseURL,
   GOOGLE_CLIENT_ID: 'test-client',
   GOOGLE_CLIENT_SECRET: 'test-only',
+  // Empty, so a key in .env is never used here and no test costs money.
+  ANTHROPIC_API_KEY: '',
+  ADMIN_EMAIL: 'admin@example.com',
 };
 Object.assign(process.env, env);
 

@@ -15,7 +15,14 @@ import { ScanWindow } from './scan-window';
 import { SearchField } from './search-field';
 import { useShop } from './shop-frame';
 
-export function ItemsPage({ items }: { items: OwnerItem[] }) {
+export function ItemsPage({
+  items,
+  hasPhotos,
+}: {
+  items: OwnerItem[];
+  /** Photos of supplier bills can be read. */
+  hasPhotos: boolean;
+}) {
   const words = useWords();
   const shop = useShop();
   const router = useRouter();
@@ -76,6 +83,14 @@ export function ItemsPage({ items }: { items: OwnerItem[] }) {
           >
             {words.scanTitle}
           </button>
+          {hasPhotos && (
+            <Link
+              href={`${base}/photo`}
+              className="raised rounded-xl p-3.5 text-center font-semibold"
+            >
+              {words.billPhoto}
+            </Link>
+          )}
         </div>
       ) : (
         <>
@@ -90,6 +105,15 @@ export function ItemsPage({ items }: { items: OwnerItem[] }) {
               {words.scan}
             </button>
           </div>
+          {hasPhotos && (
+            <Link
+              href={`${base}/photo`}
+              className="raised touch mt-3 flex h-12 shrink-0 items-center justify-center gap-[9px] rounded-xl px-4 font-semibold lg:w-fit"
+            >
+              <Icon name="camera" size={20} />
+              {words.billPhoto}
+            </Link>
+          )}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <GlideGroup label={words.pages.items}>
               {[false, true].map((isLowOnes) => (

@@ -18,6 +18,7 @@
   --accent: light-dark(#0b55c4, #8bb8ff);
   --short: light-dark(#8f4700, #f7ab4a);
   --short-bg: light-dark(#ffeccf, rgb(247 171 74 / 0.13));
+  --leave: light-dark(#a8201a, #ffa59e);
   --field-line: light-dark(#7d8986, #64706d);
   /* The bar on Today: cash, UPI, udhaar. */
   --cash: light-dark(#0b55c4, #8bb8ff);
@@ -54,6 +55,7 @@
   --color-accent: var(--accent);
   --color-short: var(--short);
   --color-short-bg: var(--short-bg);
+  --color-leave: var(--leave);
   --color-cash: var(--cash);
   --color-upi: var(--upi);
   --color-owed: var(--owed);
@@ -118,6 +120,40 @@
     filter: saturate(0.4) brightness(0.8);
   }
 
+  /* The green of WhatsApp. White on it can not be read, so the text is dark. */
+  .whatsapp {
+    background: linear-gradient(#2fdb70, #25d366);
+    color: #06281a;
+    box-shadow:
+      0 0 0 1px #149347,
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 1px 3px rgb(6 47 24 / 0.35);
+  }
+
+  .whatsapp:hover {
+    background: linear-gradient(#25d366, #1fc25b);
+  }
+
+  /* The colours that Google allows for its login button. */
+  .google {
+    background: light-dark(#ffffff, #131314);
+    color: light-dark(#1f1f1f, #e3e3e3);
+    box-shadow: inset 0 0 0 1px light-dark(#747775, #8e918f);
+  }
+
+  .google:hover {
+    background: light-dark(#f2f3f3, #232425);
+  }
+
+  .leave {
+    background: light-dark(#fbe7e5, rgb(255 110 100 / 0.13));
+    box-shadow: inset 0 0 0 1px light-dark(#eec4c0, rgb(255 130 120 / 0.28));
+  }
+
+  .leave:hover {
+    background: light-dark(#f6d8d5, rgb(255 110 100 / 0.2));
+  }
+
   /* Light in both themes, like a product photo. */
   .item-tile {
     background: linear-gradient(#f0f3f2, #cdd5d2);
@@ -136,6 +172,10 @@
   .field {
     background: var(--well);
     box-shadow: inset 0 0 0 1px var(--field-line);
+  }
+  /* Not orange: that only means that something is short. */
+  .field[aria-invalid='true'] {
+    box-shadow: inset 0 0 0 2px var(--ink);
   }
 
   /* The bill on a phone. */

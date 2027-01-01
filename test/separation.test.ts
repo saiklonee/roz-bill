@@ -63,6 +63,7 @@ beforeAll(async () => {
       [day, 1, 1, shopB.owner],
     ],
     ['ai_uses', 'day', [day]],
+    ['supplier_names', 'name, item_id', ['soap', shopB.milk]],
     ['problems', 'role, page, version, message', ['owner', '/', 'x', 'x']],
     [
       'operations',

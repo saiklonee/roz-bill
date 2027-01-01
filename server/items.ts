@@ -54,14 +54,19 @@ export const findItem = (member: Member, itemId: string) =>
 
 /** Adds an item, or changes it when the id is there already. */
 export const saveItem = (member: Member, item: ItemForm) =>
-  inShop(member, (client) => save(client, member, item));
+  inShop(member, (client) => writeItem(client, member, item));
 
 export const saveItems = (member: Member, items: ItemForm[]) =>
   inShop(member, async (client) => {
-    for (const item of items) await save(client, member, item);
+    for (const item of items) await writeItem(client, member, item);
   });
 
-async function save(client: PoolClient, member: Member, item: ItemForm) {
+/** For a caller that has its own transaction. */
+export async function writeItem(
+  client: PoolClient,
+  member: Member,
+  item: ItemForm,
+) {
   const { rows: before } = await client.query<{ photo_id: string | null }>(
     'select photo_id from items where id = $1 for update',
     [item.id],

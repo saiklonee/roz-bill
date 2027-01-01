@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { login } from '../lib/login';
 import { useWords } from '../lib/words';
+import { GoogleMark } from './brand-mark';
 import { Busy } from './busy';
 import { Front } from './front';
 
@@ -46,12 +47,15 @@ export function LoginPage({
         <button
           onClick={continueWithGoogle}
           disabled={state === 'busy'}
-          className="go touch mt-6 w-full rounded-xl p-3 font-semibold"
+          className="google touch mt-6 flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl px-4 font-semibold"
         >
           {state === 'busy' ? (
             <Busy>{words.opening}</Busy>
           ) : (
-            words.continueWithGoogle
+            <>
+              <GoogleMark />
+              {words.continueWithGoogle}
+            </>
           )}
         </button>
       ) : (

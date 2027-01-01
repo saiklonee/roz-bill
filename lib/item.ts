@@ -36,8 +36,8 @@ export const isLow = (
   item.countsStock &&
   (item.left <= 0 || (item.lowAt !== null && item.left < item.lowAt));
 
-const paise = z.int().min(0).max(10_000_000);
-const quantity = z.int().min(0).max(100_000_000);
+export const itemPaise = z.int().min(0).max(10_000_000);
+export const itemQuantity = z.int().min(0).max(100_000_000);
 
 export const itemName = z.string().trim().min(1).max(80);
 export const barcode = z.string().regex(/^[0-9A-Za-z .+/$%-]{1,60}$/);
@@ -48,15 +48,15 @@ export const itemSchema = z.object({
   name: itemName,
   barcode: barcode.nullable(),
   unit: z.enum(units),
-  pricePaise: paise,
-  costPaise: paise.nullable(),
+  pricePaise: itemPaise,
+  costPaise: itemPaise.nullable(),
   picture: z.enum(itemPictures),
   colour: z.enum(itemColourNames),
   photoId: z.uuid().nullable(),
   countsStock: z.boolean(),
-  lowAt: quantity.nullable(),
+  lowAt: itemQuantity.nullable(),
   /** Only for a new item. After that, stock changes by adding to a list. */
-  startStock: quantity,
+  startStock: itemQuantity,
 });
 export type ItemForm = z.infer<typeof itemSchema>;
 
@@ -64,7 +64,7 @@ export const stockCountSchema = z.object({
   /** Made on the phone, so pressing the button twice corrects once. */
   id: z.uuid(),
   itemId: z.uuid(),
-  counted: quantity,
+  counted: itemQuantity,
   note: z.string().trim().max(120),
 });
 export type StockCount = z.infer<typeof stockCountSchema>;

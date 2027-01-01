@@ -1,6 +1,7 @@
 import pg from 'pg';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { shopA } from '../db/seed.ts';
+import { adminCounts } from '../server/admin.ts';
 import { getDay, getNow, listDays } from '../server/days.ts';
 import { inShop, type Member } from '../server/db.ts';
 import { deleteOldDemos, makeDemoShop } from '../server/demo.ts';
@@ -252,4 +253,24 @@ test('a name can not break the file or start a formula', () => {
   expect(toCsv([['a, "b"', '=1+1', '-20.00', null, 'चीनी']])).toBe(
     '\uFEFF"a, ""b""",\'=1+1,-20.00,,चीनी\r\n',
   );
+});
+
+test('the numbers count real shops only', async () => {
+  const before = await adminCounts();
+  expect(before.shops).toBeGreaterThanOrEqual(2);
+  expect(before.bills).toBeGreaterThan(0);
+  await newDemo();
+  expect(await adminCounts()).toEqual(before);
+  // One more bill of a real shop does count.
+  await inShop(
+    { userId: shopA.owner, shopId: shopA.shop, role: 'owner' },
+    (client) =>
+      client.query(
+        `insert into bills (id, shop_id, number, device_id, made_by, sold_at, shop_day,
+           subtotal_paise, total_paise)
+         select gen_random_uuid(), shop_id, 'X-1', device_id, made_by, now(), shop_day, 100, 100
+         from bills limit 1`,
+      ),
+  );
+  expect((await adminCounts()).bills).toBe(before.bills + 1);
 });

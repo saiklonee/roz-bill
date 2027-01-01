@@ -79,7 +79,7 @@ export function MorePage() {
           </section>
         ) : (
           <div className="mt-6">
-            <LogOut className="raised" isBlocked={waiting.length > 0} />
+            <LogOut className="leave" isBlocked={waiting.length > 0} />
           </div>
         )}
       </div>

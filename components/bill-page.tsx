@@ -2,11 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import {
-  billMessage,
-  whatsAppAddress,
-  type BillToShow,
-} from '../lib/bill-message';
+import { billMessage, type BillToShow } from '../lib/bill-message';
 import { PracticeTill, useShopDay, useTill } from '../lib/phone/till';
 import type { Customer, PhoneItem } from '../lib/phone/copy';
 import { photoUrl } from '../lib/photo';
@@ -30,6 +26,7 @@ import { ScanWindow } from './scan-window';
 import { SearchField } from './search-field';
 import { panelClass, useShop, WaitingNote } from './shop-frame';
 import { toast } from './toast';
+import { WhatsAppLink } from './whatsapp-link';
 
 /** The item as it was when it was tapped, so a new price does not change a bill that is open. */
 interface Line {
@@ -745,17 +742,13 @@ function Done({ bill, onNew }: { bill: DoneBill; onNew: () => void }) {
       <p className="big mt-3.5 text-5xl leading-none">{money(totalPaise)}</p>
       <p className="mb-3.5 text-base text-muted">{text(bill.number)}</p>
       {shop && (
-        <a
-          href={whatsAppAddress(
-            billMessage(words, shop, bill),
-            bill.customer?.phone,
-          )}
-          target="_blank"
-          rel="noreferrer"
-          className="raised grid h-[54px] place-items-center rounded-[13px] text-base font-semibold"
+        <WhatsAppLink
+          text={billMessage(words, shop, bill)}
+          phone={bill.customer?.phone}
+          className="h-[54px] text-base"
         >
           {words.sendOnWhatsApp}
-        </a>
+        </WhatsAppLink>
       )}
       <button
         type="button"

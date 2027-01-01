@@ -12,6 +12,7 @@ _Shutter uthao, dukaan chalao._
 - **Bills** in a few taps or with the camera as a barcode scanner, paid with cash, UPI or udhaar. The bill goes out on WhatsApp.
 - **Works without internet.** Bills are saved on the phone and sent later, and the app says how many are waiting.
 - **Stock** goes down with every bill, and the app says what runs low.
+- **Photo to stock:** a photo of a supplier bill becomes lines that the owner checks. Nothing changes before they confirm.
 - **Udhaar book:** who owes how much, every payment, and a reminder on WhatsApp.
 - **The shop day:** open the shutter with the cash in the drawer, close it at night, and see if cash is short.
 - **Staff:** the owner invites them with a link. They make bills and never see cost prices or profit.
@@ -38,6 +39,7 @@ flowchart LR
   Next -- "items, customers, stock" --> Store
   Next -- "as a role that sees one shop" --> DB
   Google[Google login] --- Next
+  Next -- "photo of a supplier bill" --> Claude[Claude Haiku 5.5]
 ```
 
 | Folder          | What is in it                                                            |
@@ -63,6 +65,10 @@ flowchart LR
 
   Stock: a list of changes that is added up, never a total. Cost: adding up is more work than reading a number, and
   stock can go below zero. Then the owner is told.
+
+  Photo to stock: the model can be sure and wrong. fieldsToCheck in lib/rules/bill-checks.ts does the sums again: quantity ×
+  cost must be the amount, and the lines must be the total. Only confirmSupplierBill in server/supplier-bills.ts writes stock.
+  Cost: a wrong name breaks no sum, so a person still has to look.
 -->
 
 ### Many shops in one database
@@ -107,6 +113,9 @@ Open <http://localhost:3000> and tap "Try demo shop". That needs nothing else.
 To log in with Google, make a client at [console.cloud.google.com](https://console.cloud.google.com) with the redirect address
 `http://localhost:3000/api/auth/callback/google`, and put its two values in `.env`.
 
+To read photos of supplier bills, put a key from [platform.claude.com](https://platform.claude.com) in `.env`. Every photo
+costs a little. Without a key there is no button for it, and the demo shop still has its sample bill.
+
 ## Test it
 
 The tests make databases of their own in the same Docker container.
@@ -127,7 +136,6 @@ only the tests of the rules and the database.
 - **Taking money.** The app shows a UPI code, but it can not see whether the money came. The shopkeeper confirms it.
 - **Messages by itself.** WhatsApp opens with the text, and a person sends it. Automatic messages cost money.
 - **An app from the app store.** The website can be put on the home screen, and it opens without internet.
-- **Photos of supplier bills** that fill in the stock are planned and not built yet: see [the plan](docs/PLAN.md).
 
 ## How AI was used
 
@@ -135,4 +143,6 @@ I decided what to build, for whom, and the rules that must never break: they are
 [the plan](docs/PLAN.md) and [the design guide](docs/DESIGN.md). Claude Code wrote most of the code and the tests from
 them, one stage at a time, and I approved each stage before the next one began.
 
-The app itself uses no AI today.
+In the app itself, Claude Haiku 5.5 reads photos of supplier bills. It only suggests: a person checks every line before
+the stock changes. `npm run measure-ai -- "a folder of bills"` counts how many fields it reads right. It was **not measured
+on real bills yet**.

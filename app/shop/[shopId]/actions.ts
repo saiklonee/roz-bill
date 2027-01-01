@@ -3,6 +3,8 @@
 import pg from 'pg';
 import { z } from 'zod';
 import { itemSchema, stockCountSchema } from '../../../lib/item';
+import { confirmedBillSchema, sampleReading } from '../../../lib/supplier-bill';
+import type { ReadOutcome } from '../../../lib/photo';
 import type { DayView } from '../../../lib/day';
 import { shopDay } from '../../../lib/rules/shop-day';
 import { profileSchema, shopSettingsSchema } from '../../../lib/settings';
@@ -22,6 +24,10 @@ import {
 } from '../../../server/settings';
 import { problemSchema } from '../../../lib/problem-report';
 import { saveProblem } from '../../../server/problems';
+import {
+  confirmSupplierBill,
+  readSupplierBill,
+} from '../../../server/supplier-bills';
 import { deleteShop } from '../../../server/shops';
 import {
   inviteStaff,
@@ -88,6 +94,35 @@ export async function archiveItemAction(
   const itemId = z.uuid().safeParse(input);
   if (!itemId.success) return 'notSaved';
   return attempt('archive item', () => archiveItem(owner, itemId.data));
+}
+
+/** Only for the demo shop: a saved answer in the place of a photo, so visitors cost nothing. */
+export async function readSampleAction(
+  shopId: string,
+  input: unknown,
+): Promise<ReadOutcome> {
+  const owner = await requireOwner(shopId);
+  const sample = z
+    .object({ id: z.uuid(), language: z.enum(['en', 'hi']) })
+    .safeParse(input);
+  if (!sample.success) return 'notRead';
+  return readSupplierBill(owner, sample.data.id, true, async () =>
+    sampleReading(sample.data.language),
+  ).catch(() => 'notRead' as const);
+}
+
+export async function confirmBillAction(
+  shopId: string,
+  input: unknown,
+): Promise<Outcome | 'seenBefore'> {
+  const owner = await requireOwner(shopId);
+  const bill = confirmedBillSchema.safeParse(input);
+  if (!bill.success) return 'notSaved';
+  let outcome: 'saved' | 'seenBefore' = 'saved';
+  const saved = await attempt('confirm supplier bill', async () => {
+    outcome = await confirmSupplierBill(owner, bill.data);
+  });
+  return saved === 'saved' ? outcome : saved;
 }
 
 export async function saveShopAction(

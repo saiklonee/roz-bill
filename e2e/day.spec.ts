@@ -130,6 +130,8 @@ test('Today shows the opening cash, also when its page was made before the serve
   const made = new Promise<void>((done) => (pageIsMade = done));
   let isSent = () => {};
   const sent = new Promise<void>((done) => (isSent = done));
+  let isShown = () => {};
+  const shown = new Promise<void>((done) => (isShown = done));
   let isFirst = true;
   await page.route('**/api/sync', async (route) => {
     await made;
@@ -148,11 +150,14 @@ test('Today shows the opening cash, also when its page was made before the serve
       await sent;
       await new Promise((done) => setTimeout(done, 300));
       await route.fulfill({ response });
+      isShown();
     },
   );
   await shutter(page).click();
   await page.getByLabel('Amount in ₹').fill('500');
   await page.getByRole('button', { name: 'Start the day' }).click();
+  // The old page has come, so it is not enough that the number was there before it.
+  await shown;
   await expect(page.getByText('Cash in the drawer')).toBeVisible();
   await expect(page.getByText('₹500').first()).toBeVisible();
   expect(isFirst).toBe(false);

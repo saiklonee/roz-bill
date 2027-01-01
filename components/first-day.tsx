@@ -212,7 +212,7 @@ function Question({
       </form>
       <div className="mt-3 grid">
         {draft.step === 0 ? (
-          <LogOut className="quiet mt-6 text-muted" />
+          <LogOut className="quiet mt-6" />
         ) : (
           <button
             onClick={() => change({ step: draft.step - 1 })}

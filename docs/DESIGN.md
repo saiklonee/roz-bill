@@ -49,8 +49,11 @@ Defined once as CSS variables. Use only the names.
 | `--muted` | `#a0aaa7` | `#56615e` | Second text |
 | `--accent` | `#8bb8ff` | `#0b55c4` | Selected, focus |
 | `--short` | `#f7ab4a` | `#8f4700` | Cash or stock is short, and nothing else |
+| `--leave` | `#ffa59e` | `#a8201a` | "Log out", and nothing else |
 | `--short-bg` | `#f7ab4a` at 13% | `#ffeccf` | Behind text about something short |
 
+- Three buttons have their own colour, and nothing else uses it: everything that opens WhatsApp is WhatsApp green `#25d366` with dark
+  text and its logo, the Google login is white or black with the four-colour G as Google asks, and "Log out" is red (`--leave`).
 - The main button is blue, `#1f6fe5` to `#0e61db`, once per screen.
 - The first visit follows the phone's own light or dark setting, because a shop is often bright. The switch changes it.
 - Udhaar is not orange. It is normal business, so it uses `--ink`.
@@ -123,7 +126,11 @@ On a phone the button at the bottom says "3 items, ₹68" and opens the bill.
 item starts the next bill.
 
 **Items.** A list with picture, name, price and stock. The tabs are All and Low stock. "4 left" is orange when low.
-Main button: "Add item". Second button: "Photo of supplier bill" (from stage 11).
+Main button: "Add item". Second button: "Photo of supplier bill".
+
+**Check the bill.** One card for each line of the supplier bill: the item, and under it quantity, cost of 1 and amount.
+What needs a look has a thick border in the text colour and a sentence that says why ("this makes ₹150, and the bill says
+₹180"). It is not orange, because nothing is short. The main button is "Add to stock".
 
 **Udhaar.** One line at the top: "₹8,450 from 14 customers". Then the customers, highest first. A customer's page has the
 balance, "Payment received", "Send reminder" and the list of changes.
@@ -156,7 +163,7 @@ logos or product photos.
 
 ## Please avoid
 
-- A second accent colour, purple, gradients on backgrounds, glowing edges, glass effects
+- A second accent colour (the three buttons above are the only exception), purple, gradients on backgrounds, glowing edges, glass effects
 - Large number tiles across the top of a page
 - Emojis, capital letters for labels, text below 13px
 - Charts, except the one thin bar on Today

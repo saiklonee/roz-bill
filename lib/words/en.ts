@@ -354,6 +354,58 @@ export const en = {
     `${quantity} sold more than you had. Count again?`,
   stockOff: 'Stock is not counted',
   fromStaff: 'New from staff',
+  // Photo of a supplier bill
+  billPhoto: 'Photo of supplier bill',
+  billPhotoText:
+    'Take a photo of the bill from your supplier. RozBill reads the lines, you check them, and then they go into your stock.',
+  billPhotoTips:
+    'Lay it flat in good light, with the whole bill in the picture.',
+  billPhotoPrivacy:
+    'Anthropic reads the photo with its AI, Claude. RozBill does not keep the photo.',
+  sampleText:
+    'In the demo you use a sample bill. In your own shop you take a photo.',
+  useSample: 'Use the sample bill',
+  reading: 'Reading the bill. This can take a minute.',
+  readProblems: {
+    tooMany: 'You read 20 bills today. You can read more tomorrow.',
+    unreadable:
+      'This bill could not be read. Take the photo again, closer and in good light.',
+    notRead: 'The bill was not read. Check your internet and try again.',
+  },
+  checkBill: 'Check the bill',
+  nothingAdded: 'Nothing is in your stock yet. Check the lines, then add them.',
+  supplier: 'Supplier',
+  supplierNumber: 'Number of the bill',
+  seenBefore:
+    'You added a bill of this supplier with this number before. Adding it again counts the stock twice.',
+  billLine: (number: number) => `Line ${number}`,
+  onTheBill: (name: string) => `On the bill: ${name}`,
+  chooseItem: 'Which item is this?',
+  changeItem: 'Change',
+  isNewItem: 'New item',
+  leaveOut: 'Do not add this line',
+  isLeftOut: 'Not added',
+  sellingPrice: 'You sell it for, in ₹',
+  costOfOne: 'Cost of 1',
+  pleaseCheck: 'Please check',
+  checkItem: 'Please check: is this the right item?',
+  checkSum: (sum: string, amount: string) =>
+    `Please check: this makes ${sum}, and the bill says ${amount}.`,
+  stockNotCounted:
+    'Only the cost changes. The stock of this item is not counted.',
+  totalOnBill: 'Total on the bill',
+  checkTotal: (sum: string) =>
+    `Please check: the lines make ${sum}. Tax, transport or a discount can be the reason.`,
+  toCheck: (count: number) =>
+    count === 1 ? '1 line to check' : `${count} lines to check`,
+  lineNotReady: (number: number) =>
+    `Line ${number} is not complete. Fill it in, or leave the line out.`,
+  noLines: 'Every line is left out, so there is nothing to add.',
+  addToStock: 'Add to stock',
+  addAnyway: 'Add it again',
+  addedToStock: 'Added to your stock',
+  alreadyAdded: 'This bill is in your stock already.',
+
   commonItems: 'Common items',
   commonTitle: 'Things most shops sell',
   commonText: 'Write your price next to what you sell. The rest is left out.',
@@ -532,6 +584,14 @@ export const en = {
   send: 'Send',
   sending: 'Sending',
 
+  adminTitle: 'RozBill shops',
+  adminCounts: {
+    shops: 'Shops that joined',
+    active: 'Made a bill in the last 7 days',
+    bills: 'Bills in all shops',
+  },
+  adminText: 'Demo shops are not counted.',
+
   privacyTitle: 'Privacy',
   contactTitle: 'Questions',
   contactText: 'Write to us about your data or anything else:',
@@ -546,11 +606,15 @@ export const en = {
     },
     {
       title: 'Who sees it',
-      text: 'Only you and the people who work in your shop. Staff do not see cost prices or profit. The person who runs RozBill can reach the database to repair it. Nothing is sold or given to others.',
+      text: 'Only you and the people who work in your shop. Staff do not see cost prices or profit. The person who runs RozBill can reach the database to repair it. Nothing is sold.',
     },
     {
       title: 'Where it is',
       text: 'In a database at Neon, and the app runs at Vercel. Your phone keeps a copy of your items, your customers and the bills that wait, so that you can sell without internet.',
+    },
+    {
+      title: 'Photos of supplier bills',
+      text: 'When you take one, it goes to Anthropic in the USA, and its AI reads it. We do not keep the photo, only the lines. Anthropic can keep it for a limited time, and does not train its AI with it.',
     },
     {
       title: 'The demo shop',

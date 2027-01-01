@@ -25,12 +25,13 @@ export async function openDemo(page: Page) {
   return new URL(page.url()).pathname;
 }
 
-export async function newPerson() {
+export async function newPerson(email = `${crypto.randomUUID()}@example.com`) {
   const { test: helpers } = await auth.$context;
   const { id } = await helpers.saveUser(
     helpers.createUser({
       name: 'Asha Rao',
-      email: `${crypto.randomUUID()}@example.com`,
+      email,
+      emailVerified: true,
     }),
   );
   return id;

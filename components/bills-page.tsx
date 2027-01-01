@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { billMessage, whatsAppAddress } from '../lib/bill-message';
+import { billMessage } from '../lib/bill-message';
 import type { Waiting } from '../lib/phone/database';
 import { useTill } from '../lib/phone/till';
 import { billTotals } from '../lib/rules/bill-totals';
@@ -18,6 +18,7 @@ import { Page } from './page';
 import { useShop } from './shop-frame';
 import { toast } from './toast';
 import { useFreshPage } from './use-fresh-page';
+import { WhatsAppLink } from './whatsapp-link';
 
 type ListedBill = SavedBill & { isWaiting?: boolean };
 
@@ -40,7 +41,7 @@ export function BillsPage({
   const language = useLanguage();
   const shop = useShop();
   const { waiting, customers, retry } = useTill();
-  const [openId, setOpenId] = useState<string>();
+  const [opened, setOpened] = useState<ListedBill>();
 
   useFreshPage();
 
@@ -83,7 +84,8 @@ export function BillsPage({
     cancelled: bill.cancelled || cancelling.has(bill.id),
   }));
   const refused = waiting.filter((operation) => operation.refused);
-  const open = all.find((bill) => bill.id === openId);
+  // A bill that was just sent is in neither list until the page is fresh. Its window stays open.
+  const open = all.find((bill) => bill.id === opened?.id) ?? opened;
 
   return (
     <Page title={words.billsTitle} back={`/shop/${shop.id}/more`}>
@@ -138,7 +140,7 @@ export function BillsPage({
               )}
               <button
                 type="button"
-                onClick={() => setOpenId(bill.id)}
+                onClick={() => setOpened(bill)}
                 className="quiet -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl border-b border-line px-2 py-2.5"
               >
                 <span className="min-w-0 flex-1 leading-[1.35]">
@@ -171,7 +173,7 @@ export function BillsPage({
           </Link>
         )}
       </div>
-      {open && <BillWindow bill={open} onClose={() => setOpenId(undefined)} />}
+      {open && <BillWindow bill={open} onClose={() => setOpened(undefined)} />}
     </Page>
   );
 }
@@ -298,17 +300,12 @@ export function BillWindow({
         ))}
       <div className="mt-5 grid gap-2.5">
         {till.shop && !bill.cancelled && (
-          <a
-            href={whatsAppAddress(
-              billMessage(words, till.shop, bill),
-              bill.customerPhone,
-            )}
-            target="_blank"
-            rel="noreferrer"
-            className="raised grid h-12 place-items-center rounded-xl font-semibold"
+          <WhatsAppLink
+            text={billMessage(words, till.shop, bill)}
+            phone={bill.customerPhone}
           >
             {words.sendOnWhatsApp}
-          </a>
+          </WhatsAppLink>
         )}
         {person.role === 'owner' && !bill.cancelled && (
           <button

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 /** Choose one of a few, all in view. Use it where a browser would have a dropdown. */
 export function Choices<Value extends string | number>({
@@ -14,6 +14,8 @@ export function Choices<Value extends string | number>({
   value: Value;
   onChange: (value: Value) => void;
 }) {
+  // The same question can be on a page twice.
+  const name = useId();
   return (
     <fieldset className="mt-4">
       <legend className="mb-2 font-[550]">{label}</legend>
@@ -25,7 +27,7 @@ export function Choices<Value extends string | number>({
           >
             <input
               type="radio"
-              name={label}
+              name={name}
               checked={value === choice.value}
               onChange={() => onChange(choice.value)}
               className="sr-only"
