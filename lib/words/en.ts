@@ -533,6 +533,8 @@ export const en = {
   sending: 'Sending',
 
   privacyTitle: 'Privacy',
+  contactTitle: 'Questions',
+  contactText: 'Write to us about your data or anything else:',
   privacy: [
     {
       title: 'What is saved',

@@ -120,6 +120,7 @@ test('the privacy page is there without a login, also in Hindi', async ({
   expect(headers['content-security-policy']).toContain("default-src 'self'");
   expect(headers['x-content-type-options']).toBe('nosniff');
   await expect(page.getByText('How to delete it')).toBeVisible();
+  await expect(page.locator('a[href^="mailto:"]')).toBeVisible();
   await page
     .context()
     .addCookies([{ name: 'language', value: 'hi', url: page.url() }]);

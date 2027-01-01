@@ -494,6 +494,8 @@ export const hi: Words = {
   sending: 'भेज रहे हैं',
 
   privacyTitle: 'प्राइवेसी',
+  contactTitle: 'कोई सवाल?',
+  contactText: 'अपने डेटा या किसी और बात के लिए हमें लिखें:',
   privacy: [
     {
       title: 'क्या सेव होता है',
