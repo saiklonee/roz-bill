@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { openDemo } from './people';
+import { expect, test } from './test';
 
 test('three items, the payment, and "Bill done"', async ({
   page,

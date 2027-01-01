@@ -4,7 +4,7 @@ import { cache } from 'react';
 import { getAuth, loginIsReady } from './auth.ts';
 import type { Member } from './db.ts';
 import { isTooFast } from './limits.ts';
-import { findShop } from './shops.ts';
+import { findShop, myShops } from './shops.ts';
 
 /** Who is logged in, or nothing. "cache": asked once for each request. */
 export const getPerson = cache(async () => {
@@ -36,21 +36,28 @@ export async function requireAccount() {
 /** Nobody taps this often in a minute. A program does. */
 const mostPerMinute = 300;
 
+/** All shops of this person. Asked once for each request, because the frame and the page need it. */
+export const getShops = cache(async () => myShops((await requirePerson()).id));
+
 /**
  * The shop in the address, for someone who belongs to it. Everyone else gets "not found", so
  * nobody learns which shops exist. Every page asks for itself: a layout does not run again
  * when someone goes to the next page.
  */
 export const requireShop = cache(async (shopId: string) => {
-  const person = await requirePerson();
-  return (await findShop(person.id, shopId)) ?? notFound();
+  const shops = await getShops();
+  return shops.find((shop) => shop.id === shopId) ?? notFound();
 });
 
 /** Who is asking, for the services that read or change the data of this shop. */
 export async function requireMember(shopId: string): Promise<Member> {
   const { id: userId } = await requirePerson();
-  const { role } = await requireShop(shopId);
-  if (await isTooFast(userId, mostPerMinute)) throw new Error('Too fast');
+  // Together, because every page waits for both.
+  const [{ role }, tooFast] = await Promise.all([
+    requireShop(shopId),
+    isTooFast(userId, mostPerMinute),
+  ]);
+  if (tooFast) throw new Error('Too fast');
   return { userId, shopId, role };
 }
 

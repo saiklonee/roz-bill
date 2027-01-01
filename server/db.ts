@@ -18,11 +18,15 @@ export function getPool() {
   if (!process.env.DATABASE_URL) {
     throw new Error('DATABASE_URL is missing. See .env.example.');
   }
-  pool ??= new pg.Pool({
+  if (pool) return pool;
+  pool = new pg.Pool({
     connectionString: process.env.DATABASE_URL,
     max: 5,
     connectionTimeoutMillis: 10_000,
   });
+  // The database closes connections that nobody uses. The pool then makes a new one, but without
+  // this line Node.js would treat it as a crash.
+  pool.on('error', (error) => console.error('database:', error.message));
   return pool;
 }
 

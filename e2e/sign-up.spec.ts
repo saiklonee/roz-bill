@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { shopA, shopB } from '../db/seed';
 import { logInAs, newPerson, newShop } from './people';
+import { expect, test } from './test';
 
 const next = (page: Page) => page.getByRole('button', { name: 'Next' }).click();
 

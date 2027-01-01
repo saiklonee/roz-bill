@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
 import { logInAs, newPerson, openDemo } from './people';
+import { expect, test } from './test';
 
 test('the link opens a full shop, and the same one the next time', async ({
   page,

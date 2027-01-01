@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import {
   prepareZXingModule as prepareReader,
   readBarcodes,
@@ -10,6 +10,7 @@ import {
 } from 'zxing-wasm/writer';
 import { shopA } from '../db/seed';
 import { logInAs, newPerson, newShop, openDay } from './people';
+import { expect, test } from './test';
 
 /** In Node there is no server that gives these files. */
 const wasm = (kind: string) =>

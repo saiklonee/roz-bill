@@ -1,7 +1,6 @@
 import { RealShop } from '../../../components/real-shop';
 import { WordsProvider } from '../../../lib/words';
-import { requirePerson, requireShop } from '../../../server/person';
-import { myShops } from '../../../server/shops';
+import { getShops, requirePerson, requireShop } from '../../../server/person';
 
 export default async function Layout({
   children,
@@ -10,7 +9,7 @@ export default async function Layout({
   const { shopId } = await params;
   const shop = await requireShop(shopId);
   const { id: userId } = await requirePerson();
-  const shops = await myShops(userId);
+  const shops = await getShops();
   return (
     <WordsProvider language={shop.language}>
       <RealShop shop={shop} shops={shops} userId={userId}>

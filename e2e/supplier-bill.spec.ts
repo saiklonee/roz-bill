@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { logInAs, newPerson, newShop, openDemo } from './people';
+import { expect, test } from './test';
 
 test('the sample bill goes into the stock after a check, and only once', async ({
   page,

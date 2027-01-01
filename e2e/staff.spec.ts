@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Request } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import {
   logInAs,
   newPerson,
@@ -8,6 +8,7 @@ import {
   sql,
   udhaarShop,
 } from './people';
+import { expect, test } from './test';
 
 test('the owner invites someone, who joins once, makes bills, and is removed', async ({
   page,

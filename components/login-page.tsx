@@ -4,8 +4,6 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { login } from '../lib/login';
 import { useWords } from '../lib/words';
-import shopPhone from '../public/shop-phone.avif';
-import shopWide from '../public/shop-wide.avif';
 import shop from '../public/shop.webp';
 import { GoogleMark } from './brand-mark';
 import { Busy } from './busy';
@@ -50,11 +48,10 @@ export function LoginPage({
         <picture>
           <source
             media="(max-width: 1023px)"
-            srcSet={shopPhone.src}
+            srcSet="/shop-phone.avif"
             type="image/avif"
           />
-          <source srcSet={shopWide.src} type="image/avif" />
-          {}
+          <source srcSet="/shop-wide.avif" type="image/avif" />
           <img
             src={shop.src}
             alt=""

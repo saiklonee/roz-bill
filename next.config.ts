@@ -43,6 +43,11 @@ const nextConfig: NextConfig = {
         },
       ],
     },
+    {
+      // The browser keeps the shop picture for 30 days. A new picture needs a new file name.
+      source: '/:picture(shop-phone.avif|shop-wide.avif)',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
+    },
   ],
   // The demo shop had this address before every visitor got one of their own.
   redirects: async () => [

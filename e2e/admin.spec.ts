@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { logInAs, newPerson, openDemo } from './people';
+import { expect, test } from './test';
 
 test('only the admin sees the numbers', async ({ page, browser }, info) => {
   expect((await page.goto('/admin'))!.status()).toBe(404);

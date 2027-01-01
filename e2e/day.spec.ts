@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { logInAs, newPerson, newShop, newStaff, openDay } from './people';
+import { expect, test } from './test';
 
 async function closedShop(page: Page) {
   const person = await newPerson();

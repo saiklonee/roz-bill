@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import pg from 'pg';
 import { ownerUrl } from '../test/make-database';
 import { logInAs, newPerson, newShop, openDay } from './people';
+import { expect, test } from './test';
 
 /** What is really on the server. */
 async function onServer(shop: string) {

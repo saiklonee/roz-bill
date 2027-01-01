@@ -57,6 +57,8 @@ Defined once as CSS variables. Use only the names.
 
 - The logo is a white bill with a torn edge and a ₹ on a blue tile. It is the same in both themes, and its small orange and
   green dots are part of the drawing. `components/logo.tsx` and `app/icon.svg` have the same drawing.
+- A tapped page opens at once with its grey outline (`components/page-skeleton.tsx`), and fills in when the server answers.
+  Nobody should wonder if the tap worked.
 - Three buttons have their own colour, and nothing else uses it: everything that opens WhatsApp is WhatsApp green `#25d366` with dark
   text and its logo, the Google login is white or black with the four-colour G as Google asks, and "Log out" is red (`--leave`).
 - The main button is blue, `#1f6fe5` to `#0e61db`, once per screen.

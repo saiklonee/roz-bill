@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { copyForPhone } from '../server/phone';
 import { logInAs, newStaff, openDay, udhaarShop } from './people';
+import { expect, test } from './test';
 
 async function pay(page: Page, amount: string, way = 'Cash') {
   await page.getByRole('button', { name: 'Payment received' }).click();

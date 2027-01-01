@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { logInAs, newPerson, newShop, openDemo } from './people';
+import { expect, test } from './test';
 
 test('a loose item in a category of its own, and the buttons that find it', async ({
   page,
